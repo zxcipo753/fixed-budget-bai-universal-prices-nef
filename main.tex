@@ -1,0 +1,2453 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,microtype,enumitem,tikz}
+\usepackage[hidelinks,pdftitle={Universal Prices in Fixed-Budget Best-Arm Identification: Gaussian, Hyperbolic-Secant, and Tweedie Natural Exponential Families},pdfauthor={Qian Peng, Peiwei Wu}]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\sbp}{\mathfrak{D}}
+\newcommand{\Pol}{\mathsf{A}}
+\newcommand{\BAE}{\mathrm{BAE}}
+\newcommand{\GHS}{\mathrm{GHS}}
+\newcommand{\unif}{\mathrm{unif}}
+\newcommand{\so}{\mathrm{so}}
+\newcommand{\dd}{\,\mathrm{d}}
+\DeclareMathOperator{\KL}{KL}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Alt}{Alt}
+
+\newcommand{\roadmap}[1]{%
+  \par\smallskip\noindent\emph{Proof idea.} #1\par}
+\newcommand{\modelcell}[1]{%
+  \begin{tabular}[c]{@{}l@{}}#1\end{tabular}}
+
+\setlength{\emergencystretch}{3em}
+\setlist[enumerate]{leftmargin=*,itemsep=4pt,topsep=5pt}
+\setlist[itemize]{leftmargin=*,itemsep=4pt,topsep=5pt}
+\allowdisplaybreaks[1]
+\raggedbottom
+
+\title{Universal Prices in Fixed-Budget Best-Arm Identification: Gaussian, Hyperbolic-Secant, and Tweedie Natural Exponential Families}
+\author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.} \and Peiwei Wu}
+\date{December 12, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+The universal price of fixed-budget best-arm identification is the smallest worst-instance loss in error exponent relative to an instance-specific optimal static allocation. We prove that this price is exactly \(K\) for \(K\) Gaussian arms with unrestricted unknown variances and for the hyperbolic-secant natural exponential family. For Gaussian standard deviations in \([1,\rho]\), we obtain an all-policy interval of width less than \(1/5\), an exact two-arm price, and an exact minimax elimination schedule. For regular one-parameter natural exponential families, a comparison of natural-coordinate integral kernels characterizes when the sharp Gaussian elimination constants persist: the variance must be non-increasing in the direction of optimality. For maximizing Tweedie means, the price is \(K-O(1)\) at variance powers \(1\le p\le2\), but has order \(K^{1/(p-1)}\) at \(p>2\). Minimization has price \(\log K+O(1)\) at every admissible nonnegative power. We establish exact fixed-weight elimination exponents, identify limitations of single-baseline lower bounds, and characterize the fixed schedules strictly improving upon uniform sampling in the maximizing power-law regime.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+A fixed-budget experiment must identify the best of \(K\) populations using exactly \(T\) observations. An experimenter who knows the instance can optimize the sampling proportions for its error exponent. An experimenter who does not know the instance must learn where to allocate observations while simultaneously collecting the evidence needed for the final recommendation. How much exponential efficiency is necessarily lost by requiring one policy to work on every instance?
+
+This question differs from controlling the error probability in terms of a prescribed gap complexity, as in the classical fixed-budget literature \cite{audibert,carpentier,komiyama2022}. It also differs from the fixed-confidence problem, in which the experiment ends at a data-dependent time \cite{garivierkaufmann,kaufmann}. The benchmark here is the instance-specific static large-deviation rate of Glynn and Juneja \cite{glynn}. The relevant loss is a ratio of exponents, with the worst instance chosen \emph{after} the large-budget limit.
+
+Write \(G(\nu)\) for the optimal static exponent at an instance \(\nu\), and \(\Gamma_{\Pol}(\nu)\) for the lower error exponent of a policy \(\Pol\). The all-policy universal price is
+\[
+ P_K=\inf_{\Pol\ \mathrm{consistent}}\;
+       \sup_{\nu\in\cM_K}\frac{G(\nu)}{\Gamma_{\Pol}(\nu)}.
+\]
+The instance class \(\cM_K\) is part of the definition. In particular, knowing a variance bound and knowing all the arm variances are different statistical experiments.
+
+Degenne \cite{degenne} established a reverse change-of-measure method for proving that an instance-specific complexity cannot always be attained by a single policy. Dewasurendra \cite{dewasurendra} subsequently obtained a narrow interval for the universal price of common-variance Gaussian arms, together with the exact minimax schedule within fixed-weight elimination. Goldberger \cite{goldberger} transferred a logarithmic lower bound to regular one-parameter natural exponential families (NEFs). These developments leave two basic questions. Which distributional features preserve the Gaussian logarithmic price? When they do not, what replaces it?
+
+\subsection{Main results}
+
+We distinguish the all-policy price \(P_K\) from the price \(\cB_K\) restricted to fixed-weight batched arm elimination (BAE). A BAE policy has deterministic cumulative sample counts at each stage and permanently eliminates a worst empirical arm. The distinction is essential: an exact class price need not be an exact all-policy price.
+
+Table~\ref{tab:summary} summarizes the results. The Gaussian endpoints \(U_K(\rho)\) and \(C_K(\rho)\) are defined in \eqref{eq:uk} and \eqref{eq:ck}. We abbreviate \(U_K=U_K(1)\) and \(C_K=C_K(1)\). The stage constant \(a_2\) is defined in Section~\ref{sec:model}. For \(p>2\), the constants \(L_n,B_n\) are defined in \eqref{eq:zn}, and
+\[
+ W_K(p)=\frac{2L_1}{B_1}+
+                 \sum_{n=2}^{K-1}\frac{L_n}{B_n}.
+\]
+The function \(m_K\) is the lower-bound recursion of Theorem~\ref{thm:hybrid}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Universal prices and fixed-weight elimination. Brackets denote proved all-policy enclosures, not exact identities. The third column gives the exact restricted price, with \(a_2\) retained when its value is model-dependent. ``Gain'' means that a fixed-weight schedule has a strictly larger exponent than uniform sampling on every unique-best instance, for \(K\ge3\). NB denotes a negative binomial family with common fixed shape.}
+\label{tab:summary}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.23}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+Model and objective & \(P_K\): all policies & \(\cB_K\): BAE & Gain\\
+\midrule
+Gaussian, unrestricted \(\sigma_i\) & \(K\) & \(K\) & No\\
+Gaussian, \(1\le\sigma_i\le\rho\)
+ & \([C_K(\rho),U_K(\rho)]\) & \(U_K(\rho)\) & Yes\\
+\quad Same model, \(K=2\)
+ & \(\dfrac{2(\rho^2+1)}{(\rho+1)^2}\)
+ & \(U_2(\rho)\) & ---\\
+\addlinespace[2pt]
+Hyperbolic secant, either
+ & \(K\) & \(K\) & No\\
+\modelcell{Bernoulli, either; max-Poisson;\\
+max-Tweedie \(1<p\le2\); max-NB}
+ & \([K-2/3,K]\) & \(K\) & No\\
+\addlinespace[2pt]
+Favorable-monotone NEF
+ & \([C_K,U_K+1]\) & \(U_K-1+2a_2\) & Yes\\
+\modelcell{Min-Poisson; min-NB;\\min-Tweedie \(1<p\le2\)}
+ & \([C_K,U_K+1]\) & \(U_K+1\) & Yes\\
+Min-Tweedie \(p>2\)
+ & \([C_K,U_K+1]\) & \(U_K-1+2a_2\) & Yes\\
+Max-Tweedie \(p>2\)
+ & \([m_K(L_{K-1}),W_K(p)]\) & \(W_K(p)\) & Yes\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The main conclusions are as follows.
+
+\begin{enumerate}
+\item \textbf{Unknown Gaussian variances.}
+Without a variance restriction, the price is exactly \(K\), even though the full reverse-KL static oracle coincides with the ordinary empirical-mean oracle. With standard deviations in \([1,\rho]\), the all-policy interval has width less than \(1/5\), uniformly in \(K\) and \(\rho\). Its two endpoints have leading term \(\rho^2\log K\) at fixed \(\rho\).
+
+\item \textbf{A sharp orientation criterion.}
+For stages with at least three arms, the sharp Gaussian comparison between the static oracle and elimination information holds throughout a regular NEF if and only if the variance is non-increasing toward better means. No convexity condition on the variance function is required. Favorable monotonicity gives the all-policy price \(\log K+O(1)\).
+
+\item \textbf{Linear prices and their lower-bound mechanisms.}
+A two-integral boundary test characterizes a regime in which every stage constant equals one. A combination of local translations and distant single-arm changes gives \(K-2/3\le P_K\le K\). In monotone-increasing variance models satisfying the test, \(K-2/3\) exhausts the single-baseline reverse change-of-measure method. The two tails of the hyperbolic-secant family instead give the exact price \(K\).
+
+\item \textbf{A continuum of intermediate powers.}
+For maximizing Tweedie means at \(p>2\), we determine the exact elimination constants for arbitrary unequal gaps. The resulting all-policy exponent loss is of order \(K^{1/(p-1)}\). We bound its leading coefficient from both sides and identify the exact coefficient within fixed-weight elimination.
+
+\item \textbf{Uniform sampling.}
+The orientation and the power-law transition also govern whether permanent elimination can strictly improve upon uniform sampling. In particular, the impossibility result in the linear-collapse models does not extend to maximizing Tweedie means with \(p>2\).
+\end{enumerate}
+
+\subsection{The Tweedie phase diagram}
+
+A Tweedie model has a power variance function \(V(u)=\phi u^p\), where the dispersion \(\phi>0\) is common and fixed. The admissible nonnegative powers are \(0\) and \(p\ge1\); the interval \(0<p<1\) is not a missing statistical regime but a gap in the model class \cite{jorgensen1987,jorgensen1997}. Figure~\ref{fig:phase} gives the resulting price orders. The power-law region is asymmetric in the direction of optimization: maximization and minimization of the same observations can have different universal-price orders.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,line cap=round]
+\colorlet{maxcolor}{blue!68!black}
+\colorlet{mincolor}{teal!73!black}
+\fill[black!5] (3.60,0.35) rectangle (6.00,3.98);
+\draw[black!25,densely dashed] (3.20,0.12) -- (3.20,3.08);
+\draw[black!25,densely dashed] (6.40,0.12) -- (6.40,3.08);
+\draw[black!25,densely dashed] (9.60,0.12) -- (9.60,3.08);
+\draw[black!35,line width=0.4pt] (2.52,2.00) -- (3.60,2.00);
+\draw[black!35,line width=0.4pt] (6.00,2.00) -- (14.72,2.00);
+\node[anchor=east,font=\small\bfseries,text=maxcolor]
+  at (2.30,2.96) {Maximize};
+\node[anchor=east,font=\small\bfseries,text=mincolor]
+  at (2.30,1.03) {Minimize};
+\node[align=center,font=\footnotesize,text=black!70]
+  at (4.80,2.15) {\(0<p<1\)\\[5pt]No Tweedie\\law};
+\fill[maxcolor] (3.20,3.08) circle (2.5pt);
+\node[text=maxcolor] at (3.20,3.58) {\(\log K\)};
+\draw[maxcolor,line width=1.6pt] (6.40,3.08) -- (9.60,3.08);
+\fill[maxcolor] (6.40,3.08) circle (2.5pt);
+\fill[maxcolor] (9.60,3.08) circle (2.5pt);
+\node[text=maxcolor] at (8.00,3.58) {\(K\)};
+\draw[maxcolor,->,line width=1.5pt]
+  (9.60,2.57) -- (14.60,2.57);
+\draw[maxcolor,fill=white,line width=1.1pt]
+  (9.60,2.57) circle (2.5pt);
+\node[text=maxcolor] at (12.08,3.18) {\(K^{1/(p-1)}\)};
+\fill[mincolor] (3.20,0.96) circle (2.5pt);
+\node[text=mincolor] at (3.20,1.48) {\(\log K\)};
+\draw[mincolor,->,line width=1.5pt]
+  (6.40,0.96) -- (14.60,0.96);
+\fill[mincolor] (6.40,0.96) circle (2.5pt);
+\node[text=mincolor] at (10.55,1.48) {\(\log K\)};
+\draw[black!80,->,line width=0.7pt] (2.52,0) -- (14.96,0);
+\foreach \xx/\pp in {3.20/0,6.40/1,9.60/2}{
+  \draw[black!80] (\xx,0.075) -- (\xx,-0.075);
+  \node[anchor=north] at (\xx,-0.10) {\(\pp\)};
+}
+\node[anchor=west] at (15.00,0) {\(p\)};
+\end{tikzpicture}
+\caption{Orders of the Tweedie all-policy universal price as \(K\) grows, at each fixed admissible nonnegative variance power \(p\). Filled endpoints are included and the open endpoint is excluded. The linear segment has price between \(K-2/3\) and \(K\); each logarithmic segment has leading coefficient one.}
+\label{fig:phase}
+\end{figure}
+
+\subsection{Organization}
+
+Section~\ref{sec:model} establishes the static oracle, an exact exponent theorem for fixed-weight elimination, and the reverse change-of-measure constraints. Section~\ref{sec:gaussian} treats heteroskedastic Gaussian arms. Section~\ref{sec:kernels} develops the integral-kernel comparison and the variance criterion. Section~\ref{sec:linear} proves the boundary test, the single-baseline barrier, and hyperbolic-secant exactness. Section~\ref{sec:power} derives the Tweedie power law. Section~\ref{sec:uniform} compares elimination with uniform sampling. Section~\ref{sec:discussion} describes the numerical checks, the relation to earlier work, and the unresolved questions.
+
+\section{Model, static oracle, and elimination exponents}
+\label{sec:model}
+
+\subsection{Experiments and information rates}
+
+Let \(K\ge2\). An instance \(\nu=(\nu_1,\ldots,\nu_K)\) consists of \(K\) laws with finite means \(\mu_1,\ldots,\mu_K\). Unless stated otherwise, the objective is maximization and the best arm
+\[
+ b=b(\nu)=\mathop{\rm arg\,max}_{1\le i\le K}\mu_i
+\]
+is unique. Ties between inferior means are allowed. Minimization is treated by reflecting the observations.
+
+Each arm has an independent infinite stream of observations with its specified law. A policy may use independent randomization, know the model class and the horizon, and choose the next observation using the past. After \(T\) observations it recommends \(\widehat b_T\). Define
+\[
+ p_{\nu,T}=\Prob_\nu(\widehat b_T\ne b(\nu)),
+ \qquad
+ \Gamma_{\Pol}(\nu)
+   =\liminf_{T\to\infty}\frac{1}{T}\log\frac{1}{p_{\nu,T}}.
+\]
+A policy is consistent if \(p_{\nu,T}\to0\) at every instance in the class. We use \(\log(1/0)=+\infty\).
+
+Write \(\Delta_K=\{w\in[0,1]^K:\sum_i w_i=1\}\), and let
+\[
+ \Alt(\nu)=\{\lambda\in\cM_K:b(\lambda)\ne b(\nu)\}.
+\]
+The static information rate and oracle are
+\[
+ \Gamma(\nu,w)
+   =\inf_{\lambda\in\Alt(\nu)}
+               \sum_{i=1}^K w_i\KL(\lambda_i\|\nu_i),
+ \qquad
+ G(\nu)=\Gamma^*_{\so}(\nu)=\sup_{w\in\Delta_K}\Gamma(\nu,w).
+\]
+Zero-weight terms are zero, including when the corresponding divergence is infinite. We call this the reverse-KL oracle to emphasize the order of its arguments. The universal price of the class is
+\[
+ P_K(\cM)=
+   \inf_{\Pol\ \mathrm{consistent}}R(\Pol),
+ \qquad
+ R(\Pol)=\sup_{\nu\in\cM_K}\frac{G(\nu)}{\Gamma_{\Pol}(\nu)}.
+\]
+A positive numerator divided by zero gives infinite loss. Throughout the main models, \(G\) is finite and positive on every unique-best instance. All logarithms are natural.
+
+A regular, nondegenerate one-parameter NEF has densities
+\[
+ \frac{\dd P_\eta}{\dd\xi}(x)=\exp\{\eta x-A(\eta)\},
+ \qquad \eta\in\mathcal H,
+\]
+relative to a carrier measure \(\xi\), where \(\mathcal H\) is an open interval and \(A''>0\). The cumulant \(A\) is analytic on \(\mathcal H\): on a compact subinterval, exponential moments at slightly larger and smaller parameters dominate the differentiated integrands. The mean domain \(\cI=A'(\mathcal H)\) is an open interval. Write
+\[
+ \mu=A'(\eta),\qquad
+ \eta=\eta(\mu),\qquad
+ V(\mu)=A''(\eta(\mu)).
+\]
+We identify a member of the family with its mean when no ambiguity results.
+
+For \(m,u\in\cI\), write \(d(m\|u)=\KL(P_{\eta(m)}\|P_{\eta(u)})\).
+The likelihood ratio and the identity \(\eta'(u)=1/V(u)\) give
+\begin{equation}
+\label{eq:kl}
+\begin{aligned}
+ d(m\|u)
+   &=A(\eta(u))-A(\eta(m))-m\{\eta(u)-\eta(m)\}\\
+   &=\int_m^u\frac{v-m}{V(v)}\dd v .
+\end{aligned}
+\end{equation}
+Indeed, the first expression vanishes at \(u=m\) and has derivative
+\((u-m)/V(u)\) in \(u\). In its first argument the divergence has derivatives
+\[
+ \partial_m d(m\|u)=\eta(m)-\eta(u),
+ \qquad
+ \partial_m^2d(m\|u)=\frac{1}{V(m)}>0.
+\]
+This is the Bregman geometry underlying the projections below; see also \cite{csiszar}.
+
+\begin{proposition}[Static oracle]
+\label{prop:static}
+For a common regular NEF and positive weights \(w\), the static information rate is \(\min_{i\ne b}D_i(w)\), where, writing \(\eta_i=\eta(\mu_i)\),
+\begin{equation}
+\label{eq:pair}
+\begin{aligned}
+ D_i(w)
+   &=\inf_{m\in\cI}\{w_b d(m\|\mu_b)+w_i d(m\|\mu_i)\}\\
+   &=w_bA(\eta_b)+w_iA(\eta_i)\\
+   &\quad -(w_b+w_i)
+         A\left(\frac{w_b\eta_b+w_i\eta_i}{w_b+w_i}\right).
+\end{aligned}
+\end{equation}
+If either member of a pair has weight zero, its rate is zero. The maximum defining \(G\) is attained in the interior of \(\Delta_K\), and \(G\) is continuous on the unique-best domain.
+
+The recommendation of the largest empirical mean under deterministic sampling proportions converging to a positive \(w\) has ordinary error exponent \(\Gamma(\nu,w)\).
+\end{proposition}
+
+\roadmap{The information oracle is defined using alternatives with a different unique winner, whereas an empirical error can occur at a tie. We first show that the two infima agree and then use an interior exponential tilt, rather than a density approximation to the empirical means, to identify the probability exponent.}
+
+\begin{proof}
+For the pair \(b,i\), consider the constraint \(x_b\le x_i\). At a minimum of
+\[
+ w_b d(x_b\|\mu_b)+w_i d(x_i\|\mu_i)
+\]
+the two projected means must coincide. Otherwise one could move an unconstrained coordinate toward its original mean and decrease the cost, since \(\mu_b>\mu_i\). The derivative of the resulting strictly convex objective vanishes exactly at
+\[
+ \eta(m)=\frac{w_b\eta_b+w_i\eta_i}{w_b+w_i}.
+\]
+The projected mean is strictly between the original means. Substituting it into \eqref{eq:kl} gives \eqref{eq:pair}.
+
+The closed wrong-order region, relative to the mean domain, is the union of these pair constraints. In each pair projection all other coordinates may retain their original means. Any point of the closed region is approximable at continuous cost by a different uniquely best instance: choose a maximal non-\(b\) coordinate and increase it slightly. Thus restricting the oracle to strict alternatives does not change its infimum.
+
+The pair formula extends continuously to zero weights by zero. This follows directly by testing at either endpoint, and at simultaneous zero weights by boundedness of \(A\) on the relevant compact natural interval. Locally in the instance, the same bounds are uniform. The finite minimum is jointly continuous in the parameters and the weights. Its value is positive at positive weights and vanishes on the boundary of the simplex. Compactness gives an interior maximizer. Continuity of the maximum follows from joint continuity and compactness.
+
+For the empirical assertion, let \(n_i(T)\) denote the deterministic counts. Use the preceding projection with weights \(n_i(T)/T\). If \(m_T\) is the projected pair mean, then
+\[
+ n_b(T)\{\eta(m_T)-\eta_b\}
+ +n_i(T)\{\eta(m_T)-\eta_i\}=0.
+\]
+On the event \(\overline X_b\le\overline X_i\), the scalar product of these two weighted tilts with the centered empirical means is nonnegative. Exponential Markov's inequality, evaluated at the projected natural parameters, bounds the pair probability by
+\(\exp\{-T D_i(n(T)/T)\}\). A union bound gives the lower bound on the error exponent.
+
+For the reverse bound, perturb the projected pair means into strict reverse order and tilt the two streams to those means. Under the tilted law the designated challenger beats the original best with probability tending to one. The log likelihood ratio of the tilted observations to the original observations, divided by \(T\), converges in probability to the corresponding weighted sum of divergences. Restricting to its upper typical set and changing measure back bounds the original error exponent above by that sum. Letting the perturbation tend to zero and minimizing over the pairs proves the assertion. The argument does not require a density for the empirical means or a particular tie-breaking rule.
+\end{proof}
+
+\begin{remark}[Zero limiting proportions]
+If all empirical means are defined at all sufficiently large budgets, a zero limiting weight also gives empirical exponent zero. For example, if \(w_i=0\) for a challenger, choose an interior mean \(c>\mu_b\). Requiring every observation of \(i\) to exceed \(c\) costs \(\exp\{-o(T)\}\), while the original best has empirical mean below \(c\) with probability bounded away from zero. The required one-observation probability is positive because equivalent laws in the NEF have means above \(c\). When \(w_b=0\), use a threshold below a challenger's mean and force the best-arm observations below it. This proves the boundary assertion without a positive limiting sample size for the exceptional arm.
+\end{remark}
+
+\subsection{A universal bound and the role of strict alternatives}
+
+Let \(u=(1/K,\ldots,1/K)\). Nonnegativity of relative entropy gives, for each alternative,
+\[
+ \sum_iw_i\KL(\lambda_i\|\nu_i)
+ \le K\max_i w_i\sum_i u_i\KL(\lambda_i\|\nu_i).
+\]
+Taking the infimum on both sides yields
+\[
+ \Gamma(\nu,w)\le K\max_iw_i\,\Gamma(\nu,u).
+\]
+Consequently, whenever uniform empirical sampling is consistent and its exponent equals the strict-alternative information rate,
+\[
+ P_K\le K.
+\]
+This applies in the NEFs above and in the Gaussian models below. Moreover, the optimal static weights are interior in these models, so
+\[
+ \frac{G(\nu)}{\Gamma(\nu,u)}<K
+\]
+on each fixed instance. An exact universal price of \(K\) is compatible with this strict pointwise inequality.
+
+The qualification concerning the information oracle is necessary outside continuous-parameter models.
+
+\begin{example}[A two-law obstruction]
+\label{ex:strict}
+Consider the family consisting only of \(\delta_0\) and a Bernoulli law with parameter \(p\in(0,1)\). Each unique-best instance has exactly one Bernoulli arm. Under uniform sampling with uniform tie breaking, an error is possible precisely when this arm produces no successes. Its exponent is
+\[
+ -\frac{1}{K}\log(1-p).
+\]
+This is also the closed-alternative information rate: making all arms deterministic costs only the reverse divergence from \(\delta_0\) to the Bernoulli law on the original best arm.
+
+In contrast, a different unique winner requires promoting a deterministic arm to Bernoulli. Its reverse divergence from the original deterministic law is infinite. Hence the strict-alternative oracle is infinite at every positive allocation.
+
+In fact every policy has a finite lower exponent on some instance. On the all-zero transcript, choose a label recommended with probability at most \(1/K\), and retain a subsequence on which that label is fixed. If it is the Bernoulli arm, the probability of an all-zero path and a wrong recommendation is at least
+\((1-1/K)(1-p)^T\): conditional on the independent randomization, the path has at most \(T\) Bernoulli draws. Thus a closed empirical pair formula alone cannot justify the universal bound for the strict-alternative oracle.
+\end{example}
+
+\subsection{Fixed-weight batched arm elimination}
+
+A feasible fixed schedule \(q=(q_2,\ldots,q_K)\) satisfies
+\[
+ q_2\ge q_3\ge\cdots\ge q_K\ge0,
+ \qquad 2q_2+\sum_{j=3}^Kq_j=1.
+\]
+Starting with all arms, stage \(j\), for \(j=K,K-1,\ldots,2\), brings each surviving arm to the common cumulative count \(N_j=\lfloor Tq_j\rfloor\) and eliminates a worst empirical arm. An arm once eliminated is never recommended. Ties may be resolved using the observations already available and independent randomization.
+
+The number of observations used in making the decision is
+\(2N_2+\sum_{j=3}^K N_j\le T\). Any remainder can be collected after the decision and ignored. Alternatively, the final pair can receive a common extra count from the remainder. The results below use the actual common counts; bounded changes to the counts do not affect the asymptotic statements. At a stage with zero observations the elimination uses independent randomization or a predetermined rule.
+
+For \(J\subseteq\{1,\ldots,K\}\) containing \(b\), define the cone
+\[
+ \mathcal C_J
+   =\{x\in\R^J:x_b\le x_i\text{ for every }i\in J\setminus\{b\}\}
+\]
+and the information costs
+\[
+ I_J(\nu)=\inf_{x\in\mathcal C_J\cap\cI^J}
+                       \sum_{i\in J}d(x_i\|\mu_i),
+ \qquad
+ I_j(\nu)=\min_{\substack{|J|=j\\ b\in J}}I_J(\nu).
+\]
+For Gaussian streams of possibly different variances, use the whole real line and replace \(d(x_i\|\mu_i)\) in the cone cost by
+\((x_i-\mu_i)^2/(2\sigma_i^2)\). These rate functions use the true variances in the analysis, not in the policy.
+
+\begin{theorem}[Finite-budget bound and exact exponent]
+\label{thm:bae}
+For any regular common NEF, and also for independent Gaussian streams with arbitrary positive variances, fixed-weight BAE satisfies
+\begin{equation}
+\label{eq:bae}
+\begin{aligned}
+ p_{\nu,T}
+ &\le\sum_{j=2}^K\binom{K-1}{j-1}\exp\{-N_j I_j(\nu)\},\\
+ \lim_{T\to\infty}\frac1T\log\frac1{p_{\nu,T}}
+ &=\min_{2\le j\le K}q_jI_j(\nu)
+ \qquad\text{if }q_K>0.
+\end{aligned}
+\end{equation}
+The ordinary limit holds pointwise, including for repeated positive stage counts, lattice laws, and independent tie-breaking randomization.
+\end{theorem}
+
+\roadmap{Conditioning on survival would destroy the independent-stream calculation, and evaluating a natural parameter at an empirical boundary value need not be legitimate. Instead, project the error cone once, tilt to its interior projected means, and use the unused parts of pre-generated streams. For the reverse exponent, it suffices to keep a designated set of challengers above the best until the latter is removed.}
+
+\begin{proof}
+We first identify the cone projection. Holding \(x_b=m\) fixed gives
+\[
+ x_i=\max(m,\mu_i),\qquad i\in J\setminus\{b\},
+\]
+by strict convexity and the derivative in \eqref{eq:kl}. The derivative of the one-dimensional objective is
+\[
+ \eta(m)-\eta_b+
+              \sum_{\substack{i\in J\setminus\{b\}\\ \mu_i<m}}
+                      \{\eta(m)-\eta_i\}.
+\]
+This function is continuous and strictly increasing. It is negative at the smallest member mean and positive at \(\mu_b\). Its unique zero lies in the interior of their interval. In particular, every projected coordinate is in the original mean domain, including an unmoved challenger whose original mean equals the projection threshold.
+
+Let \(x\) be the resulting projection and put
+\[
+ v_i=\eta(x_i)-\eta_i,\qquad i\in J.
+\]
+The challenger tilts are nonnegative. Every positive challenger tilt has \(x_i=x_b\), and the first-order condition is
+\(v_b=-\sum_{i\in J\setminus\{b\}}v_i\). For every \(y\in\mathcal C_J\), now considered as a cone in the entire Euclidean space,
+\[
+ v\cdot(y-x)=
+ \sum_{i\in J\setminus\{b\}}v_i(y_i-y_b)\ge0.
+\]
+For a common count \(N>0\), the exponential moment is therefore evaluated at the projected, not the observed, parameters:
+\[
+\begin{aligned}
+ \E_\nu\exp\{N v\cdot(\overline X-x)\}
+  &=\exp\left\{N\sum_{i\in J}
+       [A(\eta_i+v_i)-A(\eta_i)-v_ix_i]\right\}\\
+  &=\exp\{-N I_J(\nu)\}.
+\end{aligned}
+\]
+All the moment generating functions exist because \(\eta_i+v_i=\eta(x_i)\) is interior. The inequality \(v\cdot(\overline X-x)\ge0\) on the cone remains valid when an empirical mean is at a boundary, or even outside the open mean domain. Markov's inequality gives
+\(\Prob_\nu(\overline X\in\mathcal C_J)\le\exp\{-NI_J\}\).
+
+Pre-generate every stream independently, whether or not its arm survives. If the best is removed at stage \(j\), the empirical means of some set \(J\) of \(j\) arms containing \(b\), each at its first \(N_j\) observations, belong to \(\mathcal C_J\). A union bound over the candidate sets and stages proves the first line of \eqref{eq:bae}. At zero count use the trivial bound one for each set. In particular the lower error exponent is at least \(\min_j q_j I_j\).
+
+For the other direction fix \(j\) and a set \(J\) attaining \(I_j\). Perturb the projected means to interior means \(y_i\) with
+\[
+ y_i>y_b\qquad(i\in J\setminus\{b\}).
+\]
+Under a new probability law, tilt the first \(N_j\) observations of every stream in \(J\) to these means, leaving all other observations and the independent randomization unchanged. This defines a law on the pre-generated streams, including observations an actual policy may never use.
+
+For every \(s\ge j\), the count \(N_s\) tends to infinity and is at most \(N_j\). Under the tilt, with probability tending to one, the \(j-1\) designated challengers have empirical means strictly above the original best at \emph{all} these counts. This follows from the law of large numbers and a finite union bound. As long as \(b\) survives, no designated challenger can be a worst arm. If \(b\) is still present at stage \(j\), the designated arms then constitute the entire surviving set and \(b\) must be removed. Hence the stated event forces an error, regardless of the outside arms.
+
+Let \(\Lambda_T\) be the log likelihood ratio of the tilted streams to the original streams. Under the tilted law,
+\[
+ \frac{\Lambda_T}{T}
+       \ \longrightarrow\ q_j\sum_{i\in J}d(y_i\|\mu_i)
+       \quad\text{in probability}.
+\]
+For \(\delta>0\), intersect the preceding error event with the event that \(\Lambda_T/T\) does not exceed this limit plus \(\delta\). The intersection has tilted probability tending to one. Changing measure back gives
+\[
+ \limsup_{T\to\infty}\frac1T\log\frac1{p_{\nu,T}}
+ \le q_j\sum_{i\in J}d(y_i\|\mu_i)+\delta.
+\]
+First remove \(\delta\), then the strict perturbation, and finally minimize over \(j\). This proves the ordinary limit. Strict inequalities in the tilted event eliminate any need for a nonlattice assumption or a restriction on tie breaking.
+
+For Gaussian arms, keep each variance fixed in the tilt. The one-coordinate natural tilt is \(v_i=(x_i-\mu_i)/\sigma_i^2\), and the first-order condition is again \(\sum_{i\in J}v_i=0\). The supporting inequality, moment calculation, and reverse argument are unchanged.
+\end{proof}
+
+For fixed \(K\) and a specified model class, define
+\[
+ a_j=\sup_{\nu\in\cM_K}\frac{G(\nu)}{I_j(\nu)},
+ \qquad 2\le j\le K.
+\]
+These constants can depend on \(K\), in particular when a lower-dimensional extremal instance cannot be embedded without affecting its rate.
+
+\begin{corollary}[Exact fixed-weight minimax identity]
+\label{cor:class}
+For the models of Theorem~\ref{thm:bae}, with the Gaussian static oracle identified in Proposition~\ref{prop:gaussianoracle}, one has
+\(1\ge a_2\ge\cdots\ge a_K>0\). Furthermore,
+\begin{equation}
+\label{eq:class}
+\begin{aligned}
+ \sup_{\nu\in\cM_K}\frac{G(\nu)}{\Gamma_{\BAE(q)}(\nu)}
+      &=\max_{2\le j\le K}\frac{a_j}{q_j}
+           &&(q_K>0),\\
+ \cB_K
+   :=\inf_q\sup_{\nu\in\cM_K}\frac{G(\nu)}{\Gamma_{\BAE(q)}(\nu)}
+      &=2a_2+\sum_{j=3}^K a_j .
+\end{aligned}
+\end{equation}
+The unique optimal schedule is \(q_j=a_j/\cB_K\). A schedule with \(q_K=0\) has infinite worst-instance price.
+\end{corollary}
+
+\roadmap{A schedule must protect each stage against its own worst instance; those instances need not coincide. The exact pointwise exponent permits exchanging a finite maximum with the instance supremum, after which the schedule design becomes a deterministic budget-balancing problem.}
+
+\begin{proof}
+Restricting a feasible cone vector to a smaller set containing \(b\) cannot increase its cost. Therefore \(I_j\) is nondecreasing in \(j\). Moreover, for any \(J\ni b\) and any static weights, the cone projection is feasible for a wrong-order pair. Its weighted pair cost is at most its full unweighted cone cost. Thus \(G\le I_J\), and \(G\le I_j\). Positivity and finiteness of the costs establish the claimed ordering.
+
+For \(q_K>0\), Theorem~\ref{thm:bae} gives the maximum of the stage ratios on each instance. Taking the supremum commutes with a maximum over finitely many indices. If the resulting price is \(r\), then \(rq_j\ge a_j\) for every \(j\). Multiplying the budget identity by \(r\) proves
+\[
+ r\ge2a_2+\sum_{j=3}^K a_j.
+\]
+The proportional schedule is feasible by the ordering of the \(a_j\) and attains equality. Equality in the budget inequality requires equality at every coordinate, proving uniqueness.
+
+If \(q_K=0\), the first elimination is made without data. Let \(r_{i,T}\) be the probability that label \(i\) is eliminated first. For each \(T\), some label has \(r_{i,T}\ge1/K\). By the pigeonhole principle there is a fixed label \(i_0\) with this property along an infinite subsequence. Choose a single instance with \(i_0\) uniquely best. Its error probability along that subsequence is at least \(1/K\), its lower exponent is zero, and its static oracle is positive. This proves the infinite price assertion.
+\end{proof}
+
+\subsection{Reverse change of measure}
+
+The following formulation of Degenne's change-of-measure bound \cite[Theorem~3]{degenne} is convenient for all-policy lower bounds. We include the proof because the simultaneous quantifier over alternatives is important.
+
+\begin{proposition}[Reverse change of measure]
+\label{prop:degenne}
+Fix a consistent policy of finite price \(R\), and a unique-best baseline \(x\). Along any subsequence on which its expected sampling fractions at \(x\) converge to \(w\in\Delta_K\), every different-best instance \(y\) with finite coordinatewise divergences satisfies
+\[
+ \Gamma_{\Pol}(y)\le\sum_iw_i\KL(x_i\|y_i)
+\]
+and consequently
+\begin{equation}
+\label{eq:degenne}
+ G(y)\le R\sum_iw_i\KL(x_i\|y_i).
+\end{equation}
+The same \(w\) works for every such \(y\).
+\end{proposition}
+
+\roadmap{The probability of the baseline answer under the alternative is controlled by the alternative's error probability, not by the baseline's error exponent. Applying binary data processing in that direction produces one allocation vector at the baseline and an entire family of simultaneous constraints.}
+
+\begin{proof}
+Let \(N_i(T)\) denote the number of observations of arm \(i\). The conditional likelihood product for the transcript, including the policy randomization, gives
+\[
+ \KL(\Prob_x^{\,T}\|\Prob_y^{\,T})
+        =\sum_i\E_x N_i(T)\,\KL(x_i\|y_i).
+\]
+The conditional action kernels cancel because they are the same functions of the past in both experiments. This identity also follows by repeated conditional expectation of the one-observation log likelihood ratios.
+
+The event \(E_T=\{\widehat b_T=b(x)\}\) has probability \(s_T\to1\) under \(x\) and probability \(t_T\le p_{y,T}\) under \(y\). Grouping the transcript according to \(E_T\) and its complement bounds its divergence below by the binary divergence. Since binary entropy is at most \(\log2\),
+\[
+ \KL(\Prob_x^{\,T}\|\Prob_y^{\,T})
+       \ge s_T\log(1/p_{y,T})-\log2.
+\]
+Divide by \(T\) and use the chosen subsequence and the lower exponent at \(y\). This proves the first inequality. The definition of \(R\) proves \eqref{eq:degenne}. The subsequence was selected only at \(x\), independently of \(y\).
+\end{proof}
+
+It is useful to distinguish the strongest lower bound furnished by these constraints alone. Set
+\[
+\begin{aligned}
+ \mathcal Z(x)=\bigg\{z\in[0,\infty)^K:\ 
+    &G(y)\le\sum_i z_i\KL(x_i\|y_i)\\[-2pt]
+    &\text{for every different-best }y
+           \text{ with finite divergences}\bigg\},\\
+ \sbp_K&=\sup_x\inf_{z\in\mathcal Z(x)}\sum_i z_i .
+\end{aligned}
+\]
+The vector \(z=Rw\) from \eqref{eq:degenne} is feasible and has total mass \(R\). Thus \(\sbp_K\le P_K\). The all-ones vector is feasible at any baseline: in the oracle at \(y\), the baseline \(x\) itself is a strict alternative, and every static weight is at most one. Feasible minima therefore exist, by closedness and restriction to total mass at most \(K\). In particular, baseline mass vectors used below can always be taken in a fixed compact set.
+
+\section{Heteroskedastic Gaussian bandits}
+\label{sec:gaussian}
+
+Write \(\cG_\rho\) for the class of Gaussian arms \(N(\mu_i,\sigma_i^2)\) with arbitrary means and unknown standard deviations satisfying \(1\le\sigma_i\le\rho<\infty\). A common change of units allows normalization of the lower endpoint to one. The unrestricted model \(\cG_\infty\) permits any positive standard deviations without known lower or upper bounds. The results are invariant under reversal of the objective.
+
+\subsection{The full static oracle}
+
+\begin{proposition}[Gaussian oracle equivalence]
+\label{prop:gaussianoracle}
+In both Gaussian models the full reverse-KL static oracle equals the empirical-mean static oracle. Its pair rates are
+\begin{equation}
+\label{eq:gausspair}
+ D_i(w)=\frac{(\mu_b-\mu_i)^2}
+                  {2(\sigma_b^2/w_b+\sigma_i^2/w_i)}
+\end{equation}
+for positive pair weights, with zero as the continuous boundary value. The oracle maximum is attained at an interior allocation and is continuous on the unique-best domain, including the allowed variance endpoints.
+\end{proposition}
+
+\roadmap{An alternative can change both its mean and its variance, so a mean-only calculation does not by itself identify the full information oracle. The direction of the relative entropy makes the variance contribution separately nonnegative, with its minimum at the original variance even at a constrained endpoint.}
+
+\begin{proof}
+For original law \(N(u,s^2)\) and alternative law \(N(v,t^2)\),
+\[
+ \KL\bigl(N(v,t^2)\|N(u,s^2)\bigr)
+   =\frac12\left\{\frac{(v-u)^2}{s^2}
+        +\frac{t^2}{s^2}-1-\log\frac{t^2}{s^2}\right\}.
+\]
+The function \(r-1-\log r\) is nonnegative for \(r>0\), with equality exactly at one. Thus for every positively weighted coordinate the minimizing alternative variance is uniquely \(s^2\). Keeping the original variance is feasible at both endpoints of the bounded model.
+
+The remaining minimization is quadratic. The two means meet at the minimizer of
+\[
+ \frac{w_b(m-\mu_b)^2}{2\sigma_b^2}
+       +\frac{w_i(m-\mu_i)^2}{2\sigma_i^2},
+\]
+which gives \eqref{eq:gausspair}. Strict alternatives approximate the meeting point by a small perturbation of the means. The Gaussian difference of empirical means gives the same exponent directly, since its variance is
+\(\sigma_b^2/n_b+\sigma_i^2/n_i\). Taking a finite union of pair events takes the minimum of their exponents, without an independence requirement between the events. This is the Gaussian specialization of the static large-deviation allocation of \cite{glynn}.
+
+The boundary, interior maximum, and continuity assertions follow as in Proposition~\ref{prop:static}, or directly from \eqref{eq:gausspair}.
+\end{proof}
+
+\subsection{Unrestricted unknown variances}
+
+\begin{theorem}[Exact unrestricted Gaussian price]
+\label{thm:gaussinfty}
+For every \(K\ge2\),
+\[
+ \sbp_K(\cG_\infty)=P_K(\cG_\infty)
+          =\cB_K(\cG_\infty)=K.
+\]
+Uniform sampling attains this minimax price and is the unique optimal fixed-weight elimination schedule.
+\end{theorem}
+
+\roadmap{Large mean gaps alone do not force an allocation to pay a full unit of mass for every arm at one baseline. Instead, each alternative moves just one mean and enlarges its variance so that the changed arm becomes the unique information bottleneck. A downward move of the original winner and upward moves of all other arms then constrain every coordinate simultaneously.}
+
+\begin{proof}
+The universal upper bound is \(K\). Fix \(L>K\), put \(M=L^5\), and use the baseline with unit variances and means
+\[
+ 0,\ -1,\ -M,\ldots,-M.
+\]
+For a downward alternative change arm \(1\) alone to mean \(-L^3\) and standard deviation \(L\). For each \(i\ge2\), use an upward alternative changing only arm \(i\) to mean \(L^{14}\) and standard deviation \(L^6\).
+
+In each alternative give the changed arm weight \(1-(K-1)/L\), and give every other arm weight \(1/L\). In the downward alternative the best arm is \(2\). For its pair with arm \(1\), the denominator in \eqref{eq:gausspair}, before the factor two, is
+\[
+ L+\frac{L^2}{1-(K-1)/L}
+           =L^2\{1+O_K(L^{-1})\}.
+\]
+The gap is \(L^3-1\). Each remaining pair has denominator \(2L\) and gap \(L^5-1\), so its rate is asymptotically larger. In an upward alternative the denominators are
+\(L^{12}\{1+O_K(L^{-1})\}\) and the gaps are
+\(L^{14}\{1+O(L^{-9})\}\).
+
+Writing \(s\) for the changed standard deviation and \(r\) for the absolute value of the changed mean, these allocations prove
+\[
+ G(y^{(i)})\ge(1-o(1))\frac{r^2}{2s^2}
+ \qquad(1\le i\le K).
+\]
+Conversely, testing a comparison with an unchanged arm at that arm's mean gives the matching upper asymptotic. The single changed-coordinate divergence from the baseline is
+\[
+ \KL(x_i\|y_i^{(i)})
+ =\frac12\left\{\frac{(x_i^{\rm m}-y_i^{\rm m})^2}{s^2}
+                    +s^{-2}-1+2\log s\right\}
+ =(1+o(1))\frac{r^2}{2s^2},
+\]
+where the superscript \({\rm m}\) denotes the corresponding mean. In the downward change the baseline mean is zero; in the upward changes its magnitude divided by \(r\) is at most \(L^{-9}\).
+
+Every feasible mass vector at this single baseline therefore satisfies \(z_i\ge1-o(1)\) for each \(i\). Summing and sending \(L\) to infinity proves \(\sbp_K\ge K\). The universal upper bound and the inclusions of policy classes prove the price identities. Finally, \eqref{eq:class} and \(a_j\le1\) force every \(a_j=1\), so the unique optimal schedule is uniform.
+\end{proof}
+
+\subsection{A weighted reciprocal-truncated variance inequality}
+
+For \(n\ge1\) and \(\rho\ge1\), put
+\[
+ c_n=(\rho+\sqrt n)^2,
+ \qquad
+ A_n(\rho)=\frac{\rho^2+1/n}{(\rho+\sqrt n)^2}.
+\]
+When there is no risk of confusion, \(c_n\) retains its dependence on \(\rho\). The index \(n\) counts challengers, so that a stage with \(j\) arms has \(n=j-1\).
+
+\begin{theorem}[Sharp weighted projection comparison]
+\label{thm:weighted}
+For \(\cG_\rho\), every set \(J\ni b\) with \(|J|=n+1\) satisfies
+\[
+ \frac{G(\nu)}{I_J(\nu)}\le A_n(\rho).
+\]
+The bound is sharp for every \(K\ge n+1\). If \(K=n+1\) and \(n>1\), equality holds exactly at equal gaps with
+\(\sigma_b=\rho\) and all challenger standard deviations equal to one. For \(\rho=1\) this is the common-variance equal-gap condition. If \(n=1\), either ordering of the extreme standard deviations gives equality, with any positive gap. If \(K>n+1\), the bound is a strict inequality at every finite instance, but its supremum is \(A_n(\rho)\).
+
+The sequence \(A_n(\rho)\) is strictly decreasing in \(n\).
+\end{theorem}
+
+\roadmap{The common-variance reciprocal-truncated inequality cannot be applied after separately standardizing the arms: standardization changes the order cone. We instead normalize displacements by the standard deviation of the best arm and use a joint convexity argument in the variance ratios and allocation weights. The resulting scalar optimization still requires comparing both endpoints of the allowed ratio interval.}
+
+\begin{proof}
+Let \(G_J\) be the static oracle restricted to the arms of \(J\). Restricting a full allocation to \(J\) and renormalizing its positive total mass shows \(G\le G_J\). It suffices first to work on \(J\) with normalized weights.
+
+Write \(\delta_i=\mu_b-\mu_i\) for the challenger gaps in \(J\). Holding the projected best mean at \(\mu_b-r\) and moving inferior means upward only when necessary gives
+\[
+ I_J=\frac12\min_{r\ge0}
+       \left\{\frac{r^2}{\sigma_b^2}
+            +\sum_{i\ne b}\frac{(\delta_i-r)_+^2}{\sigma_i^2}\right\},
+ \qquad x_+=\max(x,0).
+\]
+A negative \(r\) cannot improve the objective. For positive normalized weights let \(v=w_b\), let \(g=\min_{i\ne b}D_i(w)>0\), and introduce
+\[
+ t=\frac{r}{\sigma_b\sqrt{2g}},
+ \qquad u_i=\frac{\sigma_b}{\sigma_i}.
+\]
+The inequalities \(D_i(w)\ge g\) in \eqref{eq:gausspair} imply
+\begin{equation}
+\label{eq:weighted}
+ \frac{I_J}{g}\ge
+ \inf_{t\ge0}\left\{t^2+
+    \sum_{i\ne b}
+    \left(\sqrt{u_i^2/v+1/w_i}-tu_i\right)_+^2\right\}.
+\end{equation}
+
+For fixed \(v,t\), the summand is jointly convex in \((u_i,w_i)\) on the positive quadrant. Indeed,
+\[
+ (u,w)\longmapsto\sqrt{u^2/v+1/w}
+    =\big\|(u/\sqrt v,w^{-1/2})\big\|_2
+\]
+is convex: \(u/\sqrt v\) is affine, \(w^{-1/2}\) is convex, and the Euclidean norm is increasing in the second coordinate on the positive quadrant. Composing the coordinatewise convexity inequality with the triangle inequality proves joint convexity. Subtracting the affine function \(tu\) preserves convexity. Finally, \(x\mapsto(x_+)^2\) is convex and nondecreasing, proving the assertion for the full summand.
+
+Put \(u=n^{-1}\sum_{i\ne b}u_i\) and \(h=(1-v)/n\). Jensen's inequality bounds the right side of \eqref{eq:weighted} below by
+\[
+ \inf_{t\ge0}\{t^2+n(B-ut)_+^2\},
+ \qquad
+ B^2=\frac{u^2}{v}+\frac{n}{1-v}.
+\]
+The unique minimum occurs at \(t=nuB/(1+nu^2)\), on the positive branch, and its value is \(nB^2/(1+nu^2)\). Minimizing \(B^2\) over \(v\in(0,1)\) gives
+\[
+ v=\frac{u}{u+\sqrt n},
+ \qquad \min_v B^2=(u+\sqrt n)^2.
+\]
+Consequently,
+\[
+ \frac{g}{I_J}\le F_n(u),
+ \qquad
+ F_n(u)=\frac{u^2+1/n}{(u+\sqrt n)^2}.
+\]
+
+Since \(1/\rho\le u\le\rho\) and
+\[
+ F_n'(u)=\frac{2(u\sqrt n-1/n)}{(u+\sqrt n)^3},
+\]
+only the two endpoints can maximize \(F_n\). To compare them put
+\[
+ s_+=\frac{\rho}{\rho+\sqrt n},
+ \qquad s_-=\frac{1}{1+\rho\sqrt n}.
+\]
+In the variable \(s=u/(u+\sqrt n)\) one has
+\(F_n(u)=s^2+(1-s)^2/n^2\). With \(a=\sqrt n\), direct subtraction yields
+\[
+ s_++s_- -\frac{2}{1+a}
+ =\frac{a(a-1)(\rho-1)^2}
+        {(1+a)(\rho+a)(1+a\rho)}\ge0.
+\]
+For \(n>1\), \(2/(1+\sqrt n)>2/(1+n^2)\). The difference of the two values of \(s^2+(1-s)^2/n^2\) has the sign of
+\[
+ (s_+-s_-)\big\{(1+n^{-2})(s_++s_-)-2n^{-2}\big\}.
+\]
+It is positive for \(n>1,\rho>1\), and zero for \(n=1\). Thus the upper endpoint always gives a maximum, and that maximum is \(A_n(\rho)\). Its numerator strictly decreases and its denominator strictly increases as \(n\) increases.
+
+For sharpness on \(n+1\) arms, give the best standard deviation \(\rho\), give every challenger standard deviation one, and take a common gap \(\delta>0\). The best weight \(\rho/(\rho+\sqrt n)\) and equal challenger weights give the optimal pair rate
+\[
+ G_J=\frac{\delta^2}{2(\rho+\sqrt n)^2}.
+\]
+The cone minimum is
+\[
+ I_J=\frac{\delta^2}{2(\rho^2+1/n)}.
+\]
+This proves equality.
+
+We verify necessity of the stated equality conditions. If \(n>1\) and \(\rho>1\), the strict endpoint comparison forces \(u=\rho\), hence \(u_i=\rho\) for every challenger. The allowed standard deviations then force \(\sigma_b=\rho\) and \(\sigma_i=1\). For \(\rho=1\) the ratios are already fixed. At common \(u\), the map \(w\mapsto\sqrt{u^2/v+1/w}\) is strictly convex: strict convexity of \(w^{-1/2}\) and strict increase of the norm in its second positive coordinate give strictness. The symmetric minimizing \(t\) has \(B-ut>0\). Hence if the challenger weights are unequal, strict Jensen for the square root, followed by convexity of the squared positive part, makes the bound strict at that minimizing \(t\). Equality therefore forces equal challenger weights. All lower gap bounds used in \eqref{eq:weighted} are then on the positive branch at the minimizing \(t\). Any slack in one of them makes the objective strictly larger. Thus the gaps must be equal. When \(n=1\), the scalar endpoint comparison permits either ordering and there is only one gap.
+
+For \(K>n+1\), take an optimal full allocation \(w^*\). Its mass \(s_J\) on \(J\) is strictly less than one by interiority. Homogeneity of the pair rates gives \(G\le s_JG_J<G_J\). To approach the bound, retain the extremal active instance, reserve a fixed total \(\epsilon>0\) for the outsiders, and divide it equally among them. Scale the active optimal weights by \(1-\epsilon\). Sending the outside means to \(-\infty\) makes their pair rates diverge. The full rate is then at least \((1-\epsilon)G_J\). Sending \(\epsilon\) to zero proves the supremum assertion.
+\end{proof}
+
+The theorem has a direct reciprocal-truncated variance formulation. For any allowed standard deviations, write \(h_i=\sigma_i^2/\sigma_b^2\). For arbitrary \(\zeta_i>1\),
+\[
+\begin{aligned}
+ &\left(1+\sum_{i=1}^n\frac{h_i}{\zeta_i^2-1}\right)
+    \min_{t\ge0}\left\{t^2+
+            \sum_{i=1}^n\frac{(\zeta_i-t)_+^2}{h_i}\right\}\\
+ &\hspace{45mm}\ge \frac{1}{A_n(\rho)}.
+\end{aligned}
+\]
+Indeed, take gaps \(\delta_i=\sqrt2\,\sigma_b\zeta_i\) and normalized weights satisfying \(w_i/w_b=h_i/(\zeta_i^2-1)\). All pair rates then equal \(w_b\), and the reciprocal of the displayed product is precisely this pair rate divided by \(I_J\). The extremizer with high best-arm variance has \(\zeta_i^2=1+\sqrt n/\rho\) for every challenger. This is the weighted extension of the common-variance reciprocal-truncated comparison in \cite{dewasurendra}.
+
+\begin{corollary}[Optimal bounded-ratio elimination]
+\label{cor:gaussclass}
+For \(K\ge2\) and finite \(\rho\ge1\), the stage constants are \(a_j=A_{j-1}(\rho)\). The exact price and unique optimal schedule within fixed-weight BAE are
+\begin{equation}
+\label{eq:uk}
+ U_K(\rho)=\cB_K(\cG_\rho)
+     =2A_1(\rho)+\sum_{n=2}^{K-1}A_n(\rho),
+ \qquad q_j=\frac{A_{j-1}(\rho)}{U_K(\rho)}.
+\end{equation}
+The schedule requires only \(K\) and \(\rho\), not the individual arm variances.
+\end{corollary}
+
+\begin{proof}
+The upper bound follows by applying Theorem~\ref{thm:weighted} to a minimizing set for \(I_j\). The active equal-gap construction, with outsiders sent to increasingly inferior means when necessary, gives the reverse supremum because \(I_j\le I_J\) for the chosen active set. Now apply Corollary~\ref{cor:class}.
+\end{proof}
+
+\subsection{A translated hierarchy of alternatives}
+
+Define the lower endpoint recursively by
+\begin{equation}
+\label{eq:ck}
+\begin{aligned}
+ C_2(\rho)&=2A_1(\rho),\\
+ C_{n+1}(\rho)&=s+\frac{\rho^2s}{c_ns-1},
+ \qquad s=C_n(\rho),\quad n\ge2.
+\end{aligned}
+\end{equation}
+
+\begin{theorem}[Bounded-ratio all-policy lower bound]
+\label{thm:translated}
+For every \(K\ge2\) and \(1\le\rho<\infty\),
+\[
+ C_K(\rho)\le\sbp_K(\cG_\rho)
+       \le P_K(\cG_\rho)\le U_K(\rho).
+\]
+In particular,
+\[
+ P_2(\cG_\rho)=\frac{2(\rho^2+1)}{(\rho+1)^2}.
+\]
+\end{theorem}
+
+\roadmap{An alternative that moves only the next challenger fails to exploit the information constraint on all earlier arms. Translating an entire equal-gap configuration creates a continuum of constraints whose minimum couples the accumulated baseline mass to the next mass. At the first pair, both possible assignments of the extreme variances are needed.}
+
+\begin{proof}
+The upper bound is Corollary~\ref{cor:gaussclass}. For the lower bound we extend the translated hierarchy of \cite{dewasurendra}. Take unit-variance baseline means
+\[
+ x_1=0,\qquad x_2=-1,\qquad x_i=-M^i\quad(3\le i\le K),
+\]
+where \(M\) tends to infinity. At index \(j=n+1\), put \(r=M^{j+1/2}\) and choose \(0\le\alpha\le1\). Set the first \(n\) alternative means to \(-\alpha r\), and arm \(j\)'s mean to \((1-\alpha)r\). Keep all later arms unchanged. Set the new winner's standard deviation to \(\rho\) and all other standard deviations to one. At \(j=2\) also use the opposite assignment of the two variances.
+
+On the first \(j\) arms the equal-gap oracle is \(r^2/(2c_n)\), independently of \(\alpha\), by the preceding Gaussian calculation. When there are outsiders, give them equal shares of total weight \(M^{-1/2}\) and scale the active weights by the remaining mass. Their gaps are at least \(M^{j+1}\), and their pair rates divided by \(r^2\) are bounded below by a positive constant times \(M^{1/2}\). Restriction to the active set gives the complementary upper bound. Thus uniformly in \(\alpha\),
+\[
+ G(y^{(j,\alpha)})=(1+o_M(1))\frac{r^2}{2c_n}.
+\]
+The assertion includes the swapped pair, whose denominator is still \((1+\rho)^2\).
+
+For each changed coordinate, \(x_i/r=O(M^{-1/2})\). All variance-only contributions to the divergence are \(O_\rho(1)\). Choose a minimizing baseline mass vector at each \(M\) and pass to a convergent subsequence. The preceding approximations to the oracle and the rescaled divergences are uniform over the compact mass set and the translation interval. Writing \(S_j=\sum_{i=1}^jz_i\), the limiting constraints of \eqref{eq:degenne} are therefore
+\begin{equation}
+\label{eq:translations}
+ 1\le c_n\left\{\alpha^2S_{j-1}
+              +(1-\alpha)^2\frac{z_j}{\rho^2}\right\}
+ \qquad(0\le\alpha\le1).
+\end{equation}
+At \(j=2\) there is also the constraint with the two variance assignments interchanged.
+
+Minimizing the quadratic in \(\alpha\) gives
+\[
+ \frac{c_nS_{j-1}z_j}{\rho^2 S_{j-1}+z_j}\ge1.
+\]
+Both masses in this expression must be positive, as is also seen by testing the two endpoints of \eqref{eq:translations}. At the first pair the two constraints read
+\[
+ c_1z_1z_2\ge\rho^2z_1+z_2,
+ \qquad
+ c_1z_1z_2\ge z_1+\rho^2z_2.
+\]
+Their average, together with \(z_1z_2\le(z_1+z_2)^2/4\), implies
+\(S_2\ge2(\rho^2+1)/c_1=2A_1(\rho)\). Equal masses attain this minimum.
+
+At a later index, the least next mass given \(s=S_{j-1}\) is
+\[
+ z_j=\frac{\rho^2s}{c_ns-1}.
+\]
+For \(s\ge1\) the derivative of the updated total is
+\[
+ \frac{\dd}{\dd s}\left(s+\frac{\rho^2s}{c_ns-1}\right)
+      =1-\frac{\rho^2}{(c_ns-1)^2}>0,
+\]
+since \(n\ge2\) and \(c_n-1>\rho\). The initial total \(2A_1(\rho)\) is at least one. Induction shows that \eqref{eq:ck} is exactly the minimum mass for these limiting constraints. The limiting total of the baseline minima is consequently at least \(C_K(\rho)\), proving the lower bound. At \(K=2\) the upper endpoint agrees.
+\end{proof}
+
+\subsection{Uniform additive width and asymptotics}
+
+\begin{theorem}[Uniform Gaussian width]
+\label{thm:width}
+For all \(K\ge2\) and \(\rho\ge1\),
+\[
+ 0\le U_K(\rho)-C_K(\rho)<\frac15.
+\]
+The gap is zero at \(K=2\) and positive at \(K\ge3\). More precisely, the following uniform upper bounds hold:
+\[
+ U_K(\rho)-C_K(\rho)\le
+ \begin{cases}
+  0.199003314,&1\le\rho\le2,\\
+  0.17582683,&\rho\ge2.
+ \end{cases}
+\]
+\end{theorem}
+
+\roadmap{Bounding the difference by a sum of independently maximized increments loses a useful negative term. An elementary integral estimate already gives width below \(1/3\). To retain that negative term uniformly near \(\rho=1\), we use a finite rational enclosure of the recursion and a common analytic tail bound.}
+
+\begin{proof}
+For \(n\ge2\) the difference of the increments is
+\begin{equation}
+\label{eq:delta}
+ \Delta_n
+   =A_n(\rho)-\frac{\rho^2 C_n(\rho)}{c_n C_n(\rho)-1}
+   =\frac{1}{nc_n}
+      -\frac{\rho^2}{c_n\{c_n C_n(\rho)-1\}}.
+\end{equation}
+It is positive. Indeed, each earlier recursive increment is at least
+\(\rho^2/c_m\), so
+\[
+ C_n(\rho)\ge
+      \frac{n\rho^2}{(\rho+\sqrt{n-1})^2}
+               +\frac{2}{(\rho+1)^2}.
+\]
+It follows that \(c_nC_n(\rho)>n\rho^2+1\), as required.
+
+First discard the negative term in \eqref{eq:delta}. The decreasing series obtained at \(\rho=1\) is bounded by its first term plus its integral from \(2\) to infinity:
+\[
+\begin{aligned}
+ \sum_{n=2}^{\infty}\frac{1}{n(1+\sqrt n)^2}
+ &\le\frac1{2(1+\sqrt2)^2}
+       +2\log(1+1/\sqrt2)-\frac2{1+\sqrt2}\\
+ &<\frac13.
+\end{aligned}
+\]
+For example, the last strict inequality follows from
+\(\log(1+1/\sqrt2)\le2z+2z^3/[3(1-z^2)]\) with
+\(z=1/(2\sqrt2+1)\), by the positive series for the inverse hyperbolic tangent. This gives the elementary analytic bound.
+
+We now give the sharper rational certificate. Uniformly in \(\rho\), the contribution from \(n\ge65\) is at most
+\[
+ \sum_{n=65}^\infty n^{-2}\le\frac1{64}.
+\]
+For \(2\le n\le64\) put
+\[
+ b_n=\frac{\lfloor\sqrt{10^{16}n}\rfloor}{10^8},
+ \qquad B_n^{\rm up}=b_n+10^{-8}.
+\]
+Thus \(b_n\le\sqrt n<B_n^{\rm up}\). For \(\rho\ge2\) the positive term in \eqref{eq:delta} alone gives the rational upper bound
+\[
+ \frac1{64}+\sum_{n=2}^{64}\frac1{n(2+b_n)^2}
+                \le \frac{17582683}{100000000}.
+\]
+
+For \(\rho\in[1,2]\), divide the parameter interval into the \(64\) subintervals
+\[
+ [l,h]=[1+k/64,\,1+(k+1)/64],\qquad 0\le k<64.
+\]
+Let \(\lceil x\rceil_9=10^{-9}\lceil10^9x\rceil\). For each interval start with \(H=\lceil2A_1(h)\rceil_9\) and \(S=0\). For successive values \(n=2,\ldots,64\), set \(Q_n=(h+B_n^{\rm up})^2\) and update, in this order,
+\[
+\begin{aligned}
+ S&\leftarrow
+  \left\lceil S+\frac{1}{n(l+b_n)^2}
+                    -\frac{l^2}{Q_n(Q_nH-1)}\right\rceil_9,\\
+ H&\leftarrow
+  \left\lceil H+\frac{h^2+1/n}{(h+b_n)^2}\right\rceil_9.
+\end{aligned}
+\]
+The induction invariant before the \(n\)-th update is
+\(H\ge U_n(h)\ge C_n(\rho)\). In fact \(A_m\) is nondecreasing on \([1,\infty)\) by the scalar derivative in Theorem~\ref{thm:weighted}, and positivity of \(\Delta_m\) gives \(U_n\ge C_n\). The update for \(H\) preserves the invariant since \(b_n\le\sqrt n\). The first term in the update for \(S\) bounds the positive term of \eqref{eq:delta} from above. The displayed subtracted fraction bounds the magnitude of its negative term from below, because its numerator has been decreased and its positive denominator increased. All rounding is upward.
+
+For completeness, the two finite rational comparisons are evaluated by the following standalone integer and rational calculation. The two Boolean outputs are true. In particular, the compact interval comparison includes the rounding in every update, not merely rounding of the final result.
+\begingroup
+\small
+\begin{verbatim}
+from fractions import Fraction as Q
+from math import isqrt
+
+D = 10**9
+N = range(2, 65)
+b = {n: Q(isqrt(10**16 * n), 10**8) for n in N}
+
+def up(x):
+    return Q(-((-D * x) // 1), D)
+
+def upper(k):
+    l = 1 + Q(k, 64)
+    h = 1 + Q(k + 1, 64)
+    H = up(2 * (h*h + 1) / (h + 1)**2)
+    S = Q(0)
+    for n in N:
+        c = (h + b[n] + Q(1, 10**8))**2
+        S = up(S + 1 / (n*(l + b[n])**2)
+               - l*l / (c*(c*H - 1)))
+        H = up(H + (h*h + Q(1, n)) / (h + b[n])**2)
+    return S + Q(1, 64)
+
+compact = max(upper(k) for k in range(64))
+large = Q(1, 64) + sum(1 / (n*(2 + b[n])**2) for n in N)
+print(compact <= Q(99501657, 500000000))
+print(large <= Q(17582683, 100000000))
+\end{verbatim}
+\endgroup
+All divisions in the loops have rational operands. The square-root endpoints use integer square roots, and the only rounding function is the indicated rational ceiling. Thus the maximum on \([1,2]\), including the tail, is bounded by
+\(99501657/500000000=0.199003314<0.1991\). The bound on the remaining half-line is \(0.17582683<0.176\). Positivity of the increments covers every finite partial sum, and both bounds are below \(1/5\).
+\end{proof}
+
+\begin{corollary}[Two Gaussian asymptotic regimes]
+\label{cor:gaussasymp}
+Uniformly for \(K\ge2,\rho\ge1\),
+\[
+ P_K(\cG_\rho)=\rho^2\log K+
+                  O\bigl(\rho^2(1+\log\rho)\bigr),
+\]
+with an absolute implied constant. The same expansion holds for \(C_K(\rho)\) and \(U_K(\rho)\). If \(\rho/\sqrt K\to\infty\), then
+\[
+ \frac{P_K(\cG_\rho)}K\longrightarrow1.
+\]
+The last assertion includes \(K\) fixed and \(\rho\to\infty\).
+\end{corollary}
+
+\roadmap{Expanding each summand in powers of \(\rho/\sqrt n\) is not uniform over the early stages. Splitting the sum at \(n=\rho^2\) isolates those stages, while the opposite regime follows directly from the allocation and lower-bound increments.}
+
+\begin{proof}
+Compare \(A_n(\rho)\) with \(\rho^2/n\). For \(n\le\rho^2\), use \(A_n(\rho)\le1\) and the harmonic sum to bound the total discrepancy by \(O(\rho^2(1+\log\rho))\). For \(n>\rho^2\),
+\[
+ A_n(\rho)=
+   \left(\frac{\rho^2}{n}+\frac1{n^2}\right)
+                   (1+\rho/\sqrt n)^{-2}.
+\]
+The inequality \(1-(1+x)^{-2}\le2x\) for \(x\ge0\) bounds the discrepancy by \(2\rho^3n^{-3/2}+n^{-2}\). Its tail sum is \(O(\rho^2)\). The harmonic sum differs from \(\log K\) by a bounded amount, and the initial duplication in \(U_K\) costs at most one. Theorem~\ref{thm:width} transfers the expansion to the other endpoint and to \(P_K\).
+
+If \(\sqrt K/\rho\to0\), then uniformly for \(n<K\),
+\(A_n(\rho)=1+O(\sqrt K/\rho)\). The lower recursive increments are at least \(\rho^2/c_n=1+O(\sqrt K/\rho)\), and the initial lower total is \(2A_1(\rho)\). The two endpoints divided by \(K\) both tend to one.
+\end{proof}
+
+\section{Natural-coordinate kernels and the orientation paradox}
+\label{sec:kernels}
+
+The Euclidean comparison of Section~\ref{sec:gaussian} uses an exact quadratic divergence. In a curved NEF the pair projection and cone projection generally use different natural barycenters. Approximating each cost separately by a second-order expansion loses control of their ratio at finite gaps. We instead represent both costs as integrals against the \emph{same} local curvature density.
+
+\subsection{Two integral kernels}
+
+Restrict temporarily to \(J\) of size \(j=n+1\) and relabel its challengers \(1,\ldots,n\), reserving \(b\) for the best. Put
+\[
+ t_i=\eta_b-\eta_i>0,\qquad
+ t_{\max}=\max_i t_i,\qquad
+ h(s)=A''(\eta_b-s),\qquad D(s)=\sum_{i=1}^n(t_i-s)_+ .
+\]
+The equation \(z=D(z)\) has a unique solution in \((0,t_{\max})\), since \(D\) is continuous and non-increasing, \(D(0)>0\), and \(D(t_{\max})=0\).
+
+\begin{lemma}[Natural-coordinate integral representation]
+\label{lem:kernels}
+For positive weights on \(J\) and \(v=w_b\), the cone and pair costs are
+\begin{equation}
+\label{eq:kernels}
+\begin{aligned}
+ I_J&=\int_0^{t_{\max}}\min\{s,D(s)\}\,h(s)\dd s,\\
+ D_i(w)&=\int_0^{t_{\max}}
+             \min\{vs,w_i(t_i-s)_+\}\,h(s)\dd s.
+\end{aligned}
+\end{equation}
+In particular, among subsets of \(j\) arms in a common NEF, the \(j-1\) challengers closest to the best in natural coordinate minimize \(I_J\).
+\end{lemma}
+
+\roadmap{The cone projection moves every binding challenger to one threshold, while a pair projection has its own threshold depending on the allocation. Integrating the natural-coordinate divergence on the two sides of each threshold gives piecewise-linear kernels and removes the need to compare the thresholds directly.}
+
+\begin{proof}
+The first-order condition for the cone projection in Theorem~\ref{thm:bae} becomes
+\[
+ -z+\sum_i(t_i-z)_+=0
+\]
+when the projected best has natural parameter \(\eta_b-z\). Integrating the Bregman representation \eqref{eq:kl} in natural coordinates, the best contributes
+\(\int_0^z s h(s)\dd s\). A moved challenger with \(t_i>z\) contributes
+\(\int_z^{t_i}(t_i-s)h(s)\dd s\), while an unmoved one contributes zero. Adding these integrals gives the first identity because \(s\le D(s)\) exactly to the left of the crossing.
+
+For a pair the natural crossing is \(s=w_i t_i/(v+w_i)\). The best and challenger contributions have kernels \(vs\) and \(w_i(t_i-s)\), respectively, on the two sides. This proves the second identity. At fixed best mean the first kernel is nondecreasing in every \(t_i\), and the density depends only on the best and the integration coordinate. Replacing a challenger by a closer one cannot increase \(I_J\), proving the last assertion.
+\end{proof}
+
+\subsection{Reduction to equal challengers in an arbitrary NEF}
+
+The next comparison does not assume monotonicity of \(V\).
+
+\begin{theorem}[Universal equal-challenger reduction]
+\label{thm:reduction}
+For any regular common NEF on \(j=n+1\) arms,
+\[
+ \sup_\nu\frac{G(\nu)}{I_j(\nu)}
+   =\sup_{\mu_b>\mu_0}
+             \frac{G(\mu_b,\mu_0,\ldots,\mu_0)}
+                  {I_j(\mu_b,\mu_0,\ldots,\mu_0)}.
+\]
+For \(K>j\), the right side computed in the \(j\)-arm model remains an upper bound on \(a_j\). Sharpness with additional arms requires a separate embedding argument.
+\end{theorem}
+
+\roadmap{Averaging the pair rates with ordinary arithmetic weights does not preserve a useful common cone kernel. Harmonic weights produce a single envelope involving \(D(s)\). Replacing \(D\) by an equal-gap profile through its crossing changes the numerator and denominator in controlled, different directions on the two sides of that crossing.}
+
+\begin{proof}
+The assertion for \(n=1\) is tautological, so suppose \(n\ge2\). Fix positive normalized weights, write \(v=w_b\), and define
+\[
+ H=\left(\sum_{i=1}^n\frac1{w_i}\right)^{-1},
+ \qquad H_{\max}=\frac{1-v}{n^2}.
+\]
+Cauchy's inequality gives \(H\le H_{\max}\). The coefficients \(H/w_i\) sum to one. Thus the minimum pair rate is at most the average with these coefficients. The averaged kernel is bounded above both by \(vs\) and by \(H D(s)\), so that
+\[
+ \min_i D_i(w)
+       \le\int_0^{t_{\max}}\min\{vs,H D(s)\}\,h(s)\dd s.
+\]
+Put \(B(s)=\min\{s,D(s)\}\) and let
+\[
+ L=\frac{n+1}{n}z,\qquad
+ D_0(s)=n(L-s)_+,\qquad
+ B_0(s)=\min\{s,D_0(s)\}.
+\]
+Since \(z=D(z)\le n(t_{\max}-z)\), we have \(L\le t_{\max}\); the equal-gap natural interval is therefore inside the original interval. Both profiles take the value \(z\) at \(z\), and \(D\) is \(n\)-Lipschitz. This proves
+\[
+ D(s)\le D_0(s)\quad(0\le s\le z),
+ \qquad
+ D(s)\ge D_0(s)\quad(z\le s\le t_{\max}).
+\]
+
+First suppose \(v\ge H\). Write
+\[
+ R_0=
+ \frac{\int_0^{t_{\max}}\min\{vs,H D_0(s)\}h(s)\dd s}
+      {\int_0^{t_{\max}}B_0(s)h(s)\dd s}.
+\]
+Pointwise, the numerator kernel is at least \(H B_0\), so \(R_0\ge H\). Below \(z\) the two denominator kernels equal \(s\), and the numerator for \(D\) is no larger than that for \(D_0\). Above \(z\) the numerator difference is exactly \(H(D-D_0)\), because \(D,D_0\le s\) and \(v\ge H\). The denominator difference there is \(D-D_0\). Consequently
+\[
+ \int\min\{vs,H D\}h-\int\min\{vs,H D_0\}h
+       \le H\left(\int Bh-\int B_0h\right),
+\]
+where the integrals have common limits \(0,t_{\max}\), and the expression in parentheses is nonnegative. Since \(R_0\ge H\), division gives
+\[
+ \frac{\int\min\{vs,H D\}h}{\int Bh}\le R_0.
+\]
+Increasing \(H\) to \(H_{\max}\) in \(R_0\) can only increase its numerator. The resulting numerator is exactly the equal-challenger pair rate with best weight \(v\) and each challenger weight \((1-v)/n\).
+
+For clarity, consider separately all ways in which \(v<H_{\max}\) can occur. If \(v<H\), then
+\(\min\{vs,H D\}\le H B\), giving an original ratio at most \(H\). If instead \(H\le v<H_{\max}\), the preceding comparison applies, and its final symmetric numerator satisfies
+\[
+ \min\{vs,H_{\max}D_0(s)\}\le H_{\max}B_0(s).
+\]
+Thus either case is bounded by \(H_{\max}\le1/n^2\). For \(n\ge2\),
+\[
+ \frac1{n^2}\le A_n(1)=\frac{n+1}{n(1+\sqrt n)^2},
+\]
+since \(n^2\ge1+2\sqrt n\).
+
+It remains to observe that the equal-challenger supremum is at least \(A_n(1)\). At any fixed interior natural parameter, shrink the common gap to zero. The density \(h\) then becomes uniformly close, in relative error, to a positive constant. For constant density, direct integration of the two triangular kernels gives the ratio
+\[
+ \frac{n+1}{n}\frac{v(1-v)}{1-v+nv}.
+\]
+At \(v=1/(1+\sqrt n)\) this equals \(A_n(1)\). Hence the discarded branch cannot exceed the equal-challenger supremum.
+
+On an equal-challenger instance, symmetric challenger weights suffice: the static rate is concave in the weights as an infimum of linear functions, and averaging permutations of challenger weights cannot decrease it. Maximizing over \(v\) therefore proves the desired reduction. For \(K>j\), restriction and renormalization of the allocation on a set attaining \(I_j\) give the asserted upper bound.
+\end{proof}
+
+\subsection{The sharp variance criterion}
+
+We use the following elementary covariance identity. If \(X,Y\) are independent with the same distribution and the indicated expectations exist, then
+\[
+ 2\Cov(f(X),g(X))
+   =\E[(f(X)-f(Y))(g(X)-g(Y))].
+\]
+Expansion proves the identity. Functions monotone in the same direction have nonnegative covariance; functions monotone in opposite directions have nonpositive covariance. For continuous functions monotone in the specified directions on an interval with positive density, the inequality is strict when there are subintervals of positive measure on which both changes are strict in the corresponding order.
+
+\begin{theorem}[Necessary and sufficient Gaussian stage criterion]
+\label{thm:criterion}
+Consider maximization in a regular common NEF. The following conditions are equivalent:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \(V\) is non-increasing in the mean.
+\item For every \(K\ge j\ge3\) and every unique-best instance,
+\[
+             G(\nu)\le A_{j-1}(1)I_j(\nu).
+\]
+\item For some \(j\ge3\), this inequality holds on every instance of the \(K=j\) model.
+\end{enumerate}
+Under these conditions, \(a_j=A_{j-1}(1)\) for every \(K\ge j\ge3\). If \(V\) increases somewhere, the proposed inequality fails on an equal-challenger instance with \(K=j\) for every \(j\ge3\).
+
+For minimization the equivalent variance condition is that \(V\) be nondecreasing in the original mean.
+\end{theorem}
+
+\roadmap{After the equal-challenger reduction, the ratio of the pair kernel to the cone kernel is decreasing for the relevant weights. A monotone curvature density therefore changes the constant-density ratio in a definite direction. Reversing this monotonicity locally gives strict failure, so the argument supplies necessity as well as sufficiency.}
+
+\begin{proof}
+Let \(n=j-1\ge2\). In the equal-gap comparison use the notation of Theorem~\ref{thm:reduction}, with \(H_{\max}=(1-v)/n^2\). The branch \(v<H_{\max}\) is already bounded by \(A_n(1)\). For \(v\ge H_{\max}\), the kernel ratio
+\[
+ f(s)=\frac{\min\{vs,H_{\max}n(L-s)_+\}}{B_0(s)}
+ \qquad(0<s<L)
+\]
+is non-increasing. Indeed, it equals \(v\) near zero, then follows \(H_{\max}n(L-s)/s\) until the cone crossing \(z=nL/(n+1)\), and thereafter equals \(H_{\max}\). The intermediate interval is empty only when the two crossings coincide.
+
+If \(V\) is non-increasing, then
+\(h(s)=V(A'(\eta_b-s))\) is nondecreasing. Apply the covariance identity to the probability measure proportional to \(B_0(s)\dd s\). The opposite monotonicities give
+\[
+ \frac{\int fB_0h}{\int B_0h}
+            \le\frac{\int fB_0}{\int B_0}.
+\]
+For constant density, the areas of the pair and cone triangles have ratio
+\[
+ F(v)=\frac{n+1}{n}\frac{v(1-v)}{1-v+nv}.
+\]
+The derivative of the fraction has numerator \(1-2v-(n-1)v^2\), up to a positive factor. Its maximum occurs at \(v=1/(1+\sqrt n)\), and \(F(v)=A_n(1)\) there. Theorem~\ref{thm:reduction} proves (ii). Clearly (ii) implies (iii).
+
+To prove necessity, suppose \(V\) is not non-increasing. Differentiability and the mean value theorem give a subinterval on which \(V'>0\). Choose an equal-challenger configuration entirely inside that subinterval. Its density \(h\) is strictly decreasing. At \(v=1/(1+\sqrt n)\) one has \(v>H_{\max}\), and \(f\) is strictly decreasing on an interval of positive length. The same covariance calculation now gives
+\[
+ \frac{\int fB_0h}{\int B_0h}>
+                     \frac{\int fB_0}{\int B_0}=A_n(1).
+\]
+This feasible allocation violates the proposed inequality for each \(n\ge2\). It follows that (iii) implies (i).
+
+For sharpness with \(K=j\), small equal gaps around any interior parameter attain the constant in the limit, as shown in Theorem~\ref{thm:reduction}. For \(K>j\), fix a best mean and place the \(n\) active challengers at a common natural distance \(\epsilon\). Place all other arms at a fixed lower interior mean. Reserve total weight \(\epsilon\) for the outsiders, split equally, and scale the active Gaussian-optimal weights by \(1-\epsilon\). The active pair costs are of order \(\epsilon^2\). For a fixed outsider \(i\), expanding \eqref{eq:pair} at challenger weight zero gives
+\[
+ D_i(w)=w_i\,d(\mu_b\|\mu_i)+O(w_i^2)
+\]
+uniformly for best weights bounded away from zero. The coefficient is positive, so the outsider rates have order \(\epsilon\). They do not affect the minimum for sufficiently small \(\epsilon\). By Lemma~\ref{lem:kernels} the active set realizes \(I_j\), proving sharpness.
+
+Finally, reflection replaces \(V(m)\) by \(V(-m)\) in the reflected mean coordinate, reversing the variance condition.
+\end{proof}
+
+This characterizes precisely when the multichallenger Gaussian constants of \cite{dewasurendra} extend to a regular NEF. In particular, an equality of local quadratic approximations is not enough to extend the finite-gap inequality independently of orientation.
+
+\begin{example}[Three Poisson arms]
+\label{ex:poisson}
+For the Poisson family \(A(\eta)=\exp(\eta)\), take natural parameters \((1,-1,-1)\) and maximize the mean. Here \(h(s)=\exp(1-s)\) is strictly decreasing. The Gaussian-optimal allocation in the proof of Theorem~\ref{thm:criterion} therefore gives
+\[
+ \frac{G}{I_3}>A_2(1).
+\]
+The cone and pair costs can also be evaluated directly:
+\[
+ I_3=\exp(1)+2\exp(-1)-3\exp(-1/3),
+ \qquad I_2=\exp(1)+\exp(-1)-2.
+\]
+In particular \(I_3/I_2<4/3\). To see strictness without numerical approximation, the ratio of the equal-gap cone kernels
+\(\min\{s,2(2-s)\}/\min\{s,2-s\}\) is nondecreasing and nonconstant on \((0,2)\). Weighting it by the strictly decreasing \(h\), relative to the measure with density \(\min\{s,2-s\}\), strictly decreases its constant-density expectation \(4/3\). Thus the same instance violates the favorable-orientation comparison for uniform sampling proved below.
+\end{example}
+
+\begin{proposition}[The two-arm exception]
+\label{prop:twoarmconstant}
+In a two-arm common regular NEF, \(a_2=1/2\) if and only if \(V\) is constant on the mean domain. For every regular NEF and every fixed \(K\ge2\), one has \(1/2\le a_2\le1\).
+\end{proposition}
+
+\roadmap{With two arms the uniform static allocation always has half the unweighted meeting cost. For it to be optimal on every pair, the derivative of the natural-coordinate Jensen gap must vanish at its midpoint for every interval. This is a rigidity condition on the cumulant, not a one-sided monotonicity condition.}
+
+\begin{proof}
+For \(K=2\), \eqref{eq:pair} at weight \(v=1/2\) gives \(I_2/2\), so \(G/I_2\ge1/2\). Equality of the supremum to \(1/2\) requires that \(1/2\) maximize every pair rate. On an interval with natural endpoints \(a+t,a-t\), the derivative at this weight is zero exactly when
+\[
+ A(a+t)-A(a-t)=2tA'(a).
+\]
+Expanding in \(t\) shows that \(A'''(a)=0\) at every interior \(a\). Thus \(A''\), equivalently \(V\), is constant. Conversely a quadratic cumulant gives a pair rate proportional to \(v(1-v)\), proving sufficiency. For \(K>2\), the small-gap embedding in Theorem~\ref{thm:criterion} with one active challenger gives the lower bound \(1/2\); the upper bound is Corollary~\ref{cor:class}.
+\end{proof}
+
+\begin{remark}[A Fisher--Rao sign check]
+\label{rem:fisher}
+Let \(k(u)=1/\sqrt{V(u)}\) and let \(s\) be an antiderivative of \(k\). When \(V\) is non-increasing, \(k\) is nondecreasing. If \(m<\theta\), then
+\[
+ (u-m)k(u)\ge\int_m^u k(v)\dd v,\qquad m\le u\le\theta.
+\]
+Multiplication by \(k(u)\), integration, and \eqref{eq:kl} give
+\(d(m\|\theta)\ge[s(\theta)-s(m)]^2/2\). For \(m>\theta\), the inequality
+\((m-u)k(u)\le\int_u^m k(v)\dd v\) gives the reverse comparison. Comparing \(k(u)^2\) with \(k(m)^2\) in \eqref{eq:kl} gives the same two directions for the approximation \((m-\theta)^2/[2V(m)]\). A single projected configuration contains both directions of displacement, explaining the difficulty with separate quadratic bounds. The representation \eqref{eq:kernels} retains both contributions exactly.
+\end{remark}
+
+\subsection{One-sided variance ratios and a universal local lower bound}
+
+Define the one-sided variance ratio for maximization by
+\[
+ \kappa_+=\sup_{\substack{a,b\in\cI\\a<b}}\frac{V(b)}{V(a)}.
+\]
+The corresponding quantity for minimization is computed after reflection.
+
+\begin{proposition}[One-sided variance control]
+\label{prop:kappa}
+If \(\kappa_+<\infty\), then for \(K\ge j=n+1\ge3\),
+\[
+ a_j\le\min\{1,\kappa_+ A_n(1)\}.
+\]
+Consequently
+\[
+ P_K\le\cB_K\le
+   2+\sum_{n=2}^{K-1}\min\{1,\kappa_+ A_n(1)\}
+       =O(1+\kappa_+\log K)
+\]
+with an absolute implied constant.
+\end{proposition}
+
+\roadmap{A global two-sided bound on the curvature is stronger than necessary. On each natural interval the running maximum of the curvature is a favorable-monotone envelope, and the one-sided ratio controls the cost of returning from that envelope to the original density.}
+
+\begin{proof}
+For a given configuration put \(g(s)=\sup_{0\le t\le s}h(t)\). Since \(s\) increases toward smaller means, \(h(t)\le\kappa_+h(s)\) whenever \(t\le s\). Thus
+\[
+ h\le g\le\kappa_+h,\qquad g\ \text{nondecreasing}.
+\]
+The upper comparison in Theorems~\ref{thm:reduction} and \ref{thm:criterion} uses only positive monotone densities in the kernel integrals. Apply it with density \(g\) to any restricted allocation. Passing from \(h\) to \(g\) can only increase each pair integral, and the cone integral for \(g\) is at most \(\kappa_+\) times the original one. This proves the stage bound, using also \(a_j\le1\). At stage two use \(a_2\le1\). Equation~\eqref{eq:class} and the harmonic bound \(A_n(1)\le2/n\) give the price inequality.
+\end{proof}
+
+\begin{theorem}[Local lower endpoint for regular NEFs]
+\label{thm:local}
+Every regular common NEF in either orientation satisfies
+\[
+             C_K(1)\le\sbp_K\le P_K .
+\]
+In the favorable-monotone orientation,
+\[
+ C_K(1)\le P_K\le\cB_K
+     =U_K(1)-1+2a_2\le U_K(1)+1.
+\]
+In particular \(P_K=\log K+O(1)\), with leading coefficient one.
+\end{theorem}
+
+\roadmap{Local asymptotic normality alone does not justify an oracle bound uniform over all allocations and all translated alternatives. We shrink an entire finite Gaussian hierarchy into an interior interval before separating its scales. The integral formula for KL supplies a multiplicative comparison that survives every infimum and supremum in the oracle.}
+
+\begin{proof}
+Fix the hierarchy parameter \(M\) in the proof of Theorem~\ref{thm:translated} with \(\rho=1\). Choose \(u\) in the interior of the NEF mean domain and replace each baseline and alternative mean \(t\) by \(u+\epsilon t\). For fixed \(M\) and sufficiently small \(\epsilon>0\), every such mean, uniformly in the translation parameters, lies in a compact interval around \(u\). On this interval \(1/V\) differs relatively from \(1/V(u)\) by \(o_\epsilon(1)\).
+
+For every pair of real coordinates \(t,t'\) in the hierarchy, \eqref{eq:kl} now bounds the divergence between their images above and below by
+\[
+ (1\pm o_\epsilon(1))\frac{\epsilon^2(t-t')^2}{2V(u)}.
+\]
+Here and below the two signs denote the corresponding upper and lower multiplicative bounds. Pair meeting points lie between the two endpoints, in both the quadratic and the NEF minimizations. The same comparisons therefore hold after taking the weighted pair infimum, the minimum over challengers, and the maximum over allocations. They also hold for the baseline-to-alternative divergence sums.
+
+Choose minimizing baseline masses, first pass to the local limit \(\epsilon\downarrow0\) at fixed \(M\), and then send \(M\to\infty\), taking convergent subsequences in the compact mass set. Equivalently one may take a diagonal sequence of scales. The common factor \(\epsilon^2/V(u)\) cancels in \eqref{eq:degenne}. The limiting constraints are precisely \eqref{eq:translations} at \(\rho=1\), so their minimum is \(C_K(1)\).
+
+Under favorable monotonicity the constants for \(j\ge3\) are exactly \(A_{j-1}(1)\) by Theorem~\ref{thm:criterion}. Since \(2A_1(1)=1\), \eqref{eq:class} gives the displayed class price. Corollary~\ref{cor:gaussasymp} at \(\rho=1\) and \(a_2\le1\) complete the proof.
+\end{proof}
+
+The construction transfers the translated hierarchy of \cite{dewasurendra} by the local comparison principle of \cite{goldberger}. In particular it strengthens the lower bound obtained from single-arm local changes without optimizing over translations.
+
+\subsection{The power variance models and the favorable class price}
+
+We record the model conventions used in the rest of the paper. Multiplying a variance function by a fixed positive constant divides all the divergences in \eqref{eq:kl}, and hence all static and cone rates, by that constant. The resulting ratio bounds and normalized change-of-measure constraints are unchanged. We therefore use unit dispersion for power variance calculations.
+
+For \(V(u)=u^p\) on \(u>0\), integration of \(\eta'(u)=u^{-p}\) and \(A'(\eta(u))=u\) gives, up to the immaterial choices of origins,
+\[
+\begin{aligned}
+ \eta(u)&=
+ \begin{cases}
+ \log u,&p=1,\\
+ u^{1-p}/(1-p),&p\ne1,
+ \end{cases}\\
+ A(\eta(u))&=
+ \begin{cases}
+ \log u,&p=2,\\
+ u^{2-p}/(2-p),&p\ne2.
+ \end{cases}
+\end{aligned}
+\]
+For \(p=0\) the corresponding model is Gaussian on the entire real mean domain. The classical dispersion-model description is given in \cite{jorgensen1987,jorgensen1997}.
+
+Here is a direct explanation of the nonnegative parameter range. For \(0<p<1\), the hypothetical natural parameter has a finite endpoint at \(u=0\), and the normalizer also has a finite positive limit there. Along laws with \(u\downarrow0\), both the mean and variance tend to zero, so the laws converge in probability to zero. But the densities relative to any fixed interior member converge pointwise to a strictly positive function. Fatou's inequality on a set a positive distance from zero contradicts concentration at zero, since a nondegenerate carrier gives such a set positive probability.
+
+For \(1<p<2\), writing \(s=-\eta>0\), the normalizer has form
+\(\exp(c s^{-\beta})\) for \(c,\beta>0\). Its positive power series is a sum of Laplace transforms of positive measures, since \(s^{-\gamma}\) is the Laplace transform of \(x^{\gamma-1}\dd x/\Gamma(\gamma)\) for \(\gamma>0\), with the constant term represented by a mass at zero. This constructs a carrier. At \(p=1,2\) one obtains the Poisson and gamma models. For \(p>2\) the normalizer has form \(\exp(-c s^d)\) with \(0<d<1\). To see its existence, choose \(c_0>0\) so that
+\[
+ c_0\int_0^\infty(1-\exp(-x))x^{-1-d}\dd x=c.
+\]
+The integral is finite and positive. On disjoint dyadic subintervals of \((0,\infty)\), independently generate Poisson counts with intensity measure \(c_0x^{-1-d}\dd x\), with locations distributed proportionally to this measure on each subinterval. The sum of the locations is almost surely finite: above one there are finitely many points almost surely, and below one the expected sum is finite. The Poisson generating function and monotone convergence of the partial sums give its Laplace transform
+\[
+ \exp\left\{-c_0\int_0^\infty
+                    (1-\exp(-sx))x^{-1-d}\dd x\right\}
+          =\exp(-cs^d).
+\]
+This supplies the required carrier and completes the model-range justification.
+
+The variance functions of the Poisson, positive-power Tweedie, and fixed-shape negative binomial models are nondecreasing in the original mean. Their minimizing orientations are therefore favorable. For negative binomial shape \(r>0\), the variance is \(u+u^2/r\), with natural parameter \(\log(u/(u+r))\) and cumulant \(-r\log(1-\exp(\eta))\).
+
+\begin{corollary}[Exact favorable elimination prices]
+\label{cor:minclass}
+For minimization in the Poisson, fixed-shape negative binomial, and fixed-dispersion Tweedie models with \(1<p\le2\),
+\[
+                  \cB_K=U_K(1)+1.
+\]
+Equivalently, \(a_2=1\) and \(a_j=A_{j-1}(1)\) for all \(j\ge3\).
+\end{corollary}
+
+\roadmap{A favorable orientation controls stages with at least three arms, but it need not control the last pair by the Gaussian constant. The two-arm oracle and meeting cost are invariant under reversal of the objective. A two-arm boundary construction can therefore be embedded in the minimizing model by sending additional inferior means to its opposite boundary.}
+
+\begin{proof}
+The two-arm boundary calculations in Proposition~\ref{prop:canonical} below, which use only \eqref{eq:kl} and the static oracle, provide pairs with \(G/I_2\to1\) in the maximizing orientation. For two arms the static pair expression and the unweighted meeting cost are symmetric between the labels, so the same ratios hold for minimization.
+
+Fix one such pair, give any outsiders equal shares of a fixed total weight \(\epsilon>0\), and scale the optimal active weights by \(1-\epsilon\). Send the outside means to \(+\infty\), making them inferior for minimization. For \(1<p\le2\) and for the negative binomial family, the outsider natural parameter approaches a finite upper endpoint at which \(A\) diverges. The positive weighted average of this parameter and the active best's parameter remains in the interior. Formula~\eqref{eq:pair} therefore makes the outsider pair rates diverge. For Poisson, the positive outsider term \(w_i\exp(\eta_i)\) grows faster than the exponential at the strictly intermediate weighted parameter, with the same conclusion.
+
+Now send \(\epsilon\) to zero and then take the sequence of active pairs. Since the full \(I_2\) is no larger than the active pair meeting cost, \(a_2=1\). The other stages follow from Theorem~\ref{thm:criterion}, and the price follows from \eqref{eq:class}.
+\end{proof}
+
+\section{Linear collapse, a single-baseline barrier, and two tails}
+\label{sec:linear}
+
+The local lower endpoint does not describe the price when distant alternatives are much cheaper to distinguish in one direction than in the other. We first combine such alternatives with the local hierarchy. We then characterize the boundary behavior giving maximal fixed-weight loss and identify the precise limitation of the single-baseline argument in monotone-increasing variance models.
+
+\subsection{Joint local translations and distant lifts}
+
+For \(a<b\) in the mean domain let \(D=d(a\|b)\). Consider a sequence of such pairs for which
+\[
+               \frac{G(b,a,\ldots,a)}{D}\longrightarrow\ell
+                      \qquad(0<\ell\le1)
+\]
+at a fixed number \(K\) of arms. Testing a pair at \(a\) always gives \(G\le D\). We suppress the sequence index when no ambiguity results.
+
+For \(0<\ell\le1\) define
+\[
+ m_2(\ell)=
+ \begin{cases}
+  1,&\ell\le1/2,\\[2pt]
+  \ell+\ell/(4\ell-1),&\ell>1/2,
+ \end{cases}
+\]
+and, for \(j\ge3\), recursively define
+\[
+ m_j(\ell)=s+\max\left\{\ell,\,
+                 \frac{s}{(1+\sqrt{j-1})^2s-1}\right\},
+ \qquad s=m_{j-1}(\ell).
+\]
+
+\begin{theorem}[Joint lower bound]
+\label{thm:hybrid}
+Under the preceding equal-challenger limit assumption,
+\[
+                       P_K\ge\sbp_K\ge m_K(\ell).
+\]
+In particular, if \(\ell=1\), then
+\[
+                         K-\frac23\le P_K\le K.
+\]
+At \(K=2\) the resulting lower bound is \(4/3\).
+\end{theorem}
+
+\roadmap{Using only distant lifts leaves the baseline winner unconstrained, while using only local translations misses the boundary asymmetry. We put the translated hierarchy on a much smaller scale around the lower endpoint of the distant pair. A diagonal choice of that local scale makes both types of alternatives valid at the same baseline without assuming any uniform Taylor radius at a moving boundary.}
+
+\begin{proof}
+For each fixed pair \(a<b\), fix a hierarchy parameter \(M\) and place the local baseline of Theorem~\ref{thm:local} at \(a\). Its coordinates are \(a+\epsilon x_i\), where the \(x_i\)'s are \(0,-1,-M^3,\ldots,-M^K\). Use all the translated local alternatives at \(\rho=1\). In addition, for each \(i\ge2\) lift that coordinate alone to \(b\).
+
+At fixed \(a,b,M\), taking \(\epsilon\downarrow0\) gives the multiplicative local comparison of Theorem~\ref{thm:local}. The lifted oracles converge to \(G(b,a,\ldots,a)\) by Proposition~\ref{prop:static}, and each changed divergence divided by \(D\) converges to one. These are relative limits because \(D>0\) and the equal-challenger oracle is positive at each fixed pair.
+
+For a moving sequence \((a_h,b_h)\), take \(M_h\to\infty\). Choose \(\epsilon_h\) separately at each index so that the relative errors on all local segments, on all lifted oracles, and on all lifted divergences are at most \(1/h\), and also
+\[
+ \frac{\epsilon_h M_h^{K+1}}{b_h-a_h}<\frac1h .
+\]
+All local means can be required to remain interior. Existence follows from the fixed-parameter limits just proved. In this construction the first baseline gap is \(\epsilon_h\), the first translated move has scale \(\epsilon_h M_h^{5/2}\), and every third or later baseline gap is at least \(\epsilon_h M_h^3\). The outsider estimates for that pair and, more generally, for each stage are exactly the separated-scale estimates used in Theorem~\ref{thm:translated}.
+
+Pass to a convergent subsequence of minimizing baseline masses. The lifted alternatives force \(z_i\ge\ell\) for all \(i\ge2\). The local alternatives force \eqref{eq:translations} with \(\rho=1\). The first local constraint is
+\[
+ 4z_1z_2\ge z_1+z_2
+\]
+with positive masses. Consequently \(z_2>1/4\) and
+\(z_1\ge z_2/(4z_2-1)\). The function
+\[
+ x\longmapsto x+\frac{x}{4x-1},
+       \qquad x>1/4,
+\]
+has derivative \(1-(4x-1)^{-2}\). Its minimum is at \(1/2\) and it increases thereafter. Imposing \(z_2\ge\ell\) gives exactly \(m_2(\ell)\).
+
+For the remaining coordinates, the least available next mass is the larger of \(\ell\) and the local recursive requirement in the definition of \(m_j(\ell)\). For \(s\ge1\), both \(s+\ell\) and
+\(s+s/\{(1+\sqrt{j-1})^2s-1\}\) are increasing in \(s\), by the derivative calculation of Theorem~\ref{thm:translated}. Thus the recursion gives the exact minimum of the combined limiting constraints. Their lower bound transfers to \(\sbp_K\).
+
+When \(\ell=1\), the first minimum is \(4/3\). At each subsequent step the local requirement is strictly less than one, so every increment is one. Hence \(m_K(1)=K-2/3\). The upper bound follows from uniform sampling.
+\end{proof}
+
+\subsection{The single-baseline Degenne barrier}
+
+The preceding lower bound can be sharp for the constraint method even when it is not known to be sharp for the policy problem.
+
+\begin{theorem}[Single-baseline Degenne barrier]
+\label{thm:barrier}
+Suppose \(V\) is nondecreasing in the mean and the objective is maximization. At every unique-best baseline \(x\) with best arm \(b\), the mass vector
+\[
+                     z_b=\frac13,\qquad z_i=1\quad(i\ne b)
+\]
+belongs to \(\mathcal Z(x)\). Consequently,
+\[
+                       \sbp_K\le K-\frac23.
+\]
+Whenever the same family also satisfies the hypothesis of Theorem~\ref{thm:hybrid} with \(\ell=1\), one has the exact constraint value
+\(\sbp_K=K-2/3\).
+\end{theorem}
+
+\roadmap{The individual alternatives in a lower-bound construction can be made arbitrarily complicated, so optimizing a particular list does not prove a barrier. Instead we exhibit a mass vector that pays for every alternative at once. Its unequal masses correspond to a two-arm allocation of \(3/4\) on the alternative winner, whose rate is uniformly within a factor \(3/4\) of the pair oracle.}
+
+\begin{proof}
+Fix a baseline with winner \(b\), and let \(y\) have a different winner \(j\). The baseline pair has \(x_j<x_b\) in mean notation, hence is in the wrong-order cone for the pair with alternative best \(j\) and challenger \(b\). Write \(D^y_{jb}(v)\) for this two-arm static rate with best weight \(v\) and challenger weight \(1-v\). The weighted cone projection gives
+\[
+ \sum_i z_i d(x_i\|y_i)
+ \ge d(x_j\|y_j)+\frac13d(x_b\|y_b)
+ \ge\frac43D^y_{jb}(3/4).
+\]
+It suffices to show \(D^y_{jb}(3/4)\ge(3/4)\max_vD^y_{jb}(v)\), since the full oracle is bounded above by the pair oracle.
+
+Let \(t>0\) be this pair's natural distance, and use the kernel
+\[
+ K_v(s)=\min\{vs,(1-v)(t-s)\},\qquad 0\le s\le t.
+\]
+For \(v\ge3/4\), both branches of \(K_{3/4}\) dominate the corresponding branches of \((3/4)K_v\). For \(0<v<3/4\), the ratio \(K_{3/4}/K_v\) is non-increasing: it is initially \(3/(4v)\), then follows \((t-s)/(4vs)\), and finally equals \(1/[4(1-v)]\). The density \(h\) of \eqref{eq:kernels} is non-increasing because \(V\) is nondecreasing in the mean. Covariance under the measure proportional to \(K_v(s)\dd s\) yields
+\[
+ \frac{\int_0^t K_{3/4}h}{\int_0^t K_vh}
+   \ge\frac{\int_0^t K_{3/4}}{\int_0^t K_v}
+   =\frac{(3/4)(1/4)}{v(1-v)}\ge\frac34.
+\]
+At zero or unit weight the comparison follows by continuity. This proves the required oracle inequality, simultaneously for all \(y\). The vector's total mass is \(K-2/3\), proving the barrier. The reverse bound under the additional hypothesis is Theorem~\ref{thm:hybrid}.
+\end{proof}
+
+This barrier is a statement about the full family of constraints at \emph{one} baseline, not an upper bound on the optimal policy price. In the models where it is attained, closing the remaining interval requires either an improved policy or information about policy behavior beyond these independent one-baseline constraints.
+
+\subsection{An exact two-integral boundary test}
+
+We call the equal-challenger condition \(\ell=1\) \emph{linear collapse}. The following criterion depends on the family and the sequence of means, but not on the fixed number of challengers.
+
+\begin{theorem}[Boundary criterion]
+\label{thm:boundary}
+For any sequence \(a<b\) in a regular NEF, with \(D=d(a\|b)\), the following are equivalent:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \(G(b,a,\ldots,a)/D\to1\) for some fixed \(K\ge2\).
+\item There are intermediate means \(a<m<b\) such that
+\begin{equation}
+\label{eq:boundary}
+ \frac{d(m\|b)}{D}\longrightarrow1,
+ \qquad
+ \frac{d(m\|a)}{D}\longrightarrow\infty .
+\end{equation}
+\item There are intermediate means \(a<m<b\) such that, with
+\(D=\int_a^b(u-a)/V(u)\dd u\),
+\begin{equation}
+\label{eq:integraltest}
+\begin{aligned}
+ \int_a^m\frac{u-a}{V(u)}\dd u
+       +(m-a)\int_m^b\frac{\dd u}{V(u)}&=o(D),\\
+ \frac1D\int_a^m\frac{m-u}{V(u)}\dd u&\longrightarrow\infty .
+\end{aligned}
+\end{equation}
+\end{enumerate}
+If these conditions hold, (i) holds for every fixed \(K\ge2\). On the equal-challenger sequence, \(I_j/D\to1\) for every \(2\le j\le K\). Thus \(a_j=1\) at every stage, \(\cB_K=K\), and the unique optimal fixed-weight schedule is uniform.
+\end{theorem}
+
+\roadmap{To attain essentially the full cost of lowering the best to the challenger mean, its optimal weight must approach one. The vanishing challenger weights must nevertheless prevent a cheap meeting near the best. An intermediate threshold separates these requirements and turns them into two exact integral tests.}
+
+\begin{proof}
+Suppose \eqref{eq:boundary} holds. Give each challenger weight \(w=D/d(m\|a)\), eventually small enough that the remaining best weight \(v=1-(K-1)w\) is positive. A meeting point at or below \(m\) costs at least \(v d(m\|b)\), by monotonicity of \(d(\cdot\|b)\) below \(b\). A meeting point at or above \(m\) costs at least \(w d(m\|a)=D\). Hence every pair rate is at least \((1-o(1))D\). Testing at \(a\) gives the universal upper bound \(G\le D\). This proves (i) for every fixed \(K\).
+
+Conversely, assume (i). By concavity of the static rate and permutation symmetry of the challengers, an optimal allocation can be chosen with equal challenger weights \(w\), and best weight \(v=1-(K-1)w\). Testing the pair at \(a\) gives \(G\le vD\), hence \(v\to1\) and \(w\to0\). Testing at \(b\) gives
+\[
+ w d(b\|a)\ge G=(1-o(1))D.
+\]
+Eventually \(d(b\|a)>D/\sqrt w\). Continuity and strict increase of \(d(\cdot\|a)\) above \(a\) yield \(a<m<b\) with \(d(m\|a)=D/\sqrt w\). Testing the pair at this \(m\) yields
+\[
+ v d(m\|b)\ge G-wd(m\|a)
+                 =(1-o(1)-\sqrt w)D.
+\]
+Since \(d(m\|b)\le D\), both conditions in \eqref{eq:boundary} follow.
+
+By \eqref{eq:kl},
+\[
+\begin{aligned}
+ D-d(m\|b)
+  &=\int_a^m\frac{u-a}{V(u)}\dd u
+            +(m-a)\int_m^b\frac{\dd u}{V(u)},\\
+ d(m\|a)&=\int_a^m\frac{m-u}{V(u)}\dd u.
+\end{aligned}
+\]
+These equalities prove the equivalence with \eqref{eq:integraltest}. The second term in the first line cannot in general be omitted when both endpoints move.
+
+Finally \(G\le I_j\) by Corollary~\ref{cor:class}, and lowering the best to \(a\) gives \(I_j\le D\) on every equal-challenger instance. The sandwich proves \(I_j/D\to1\) simultaneously at all fixed stages. The class assertions now follow from \eqref{eq:class}.
+\end{proof}
+
+\subsection{Canonical families with linear collapse}
+
+\begin{proposition}[Boundary verification]
+\label{prop:canonical}
+The hypotheses of Theorem~\ref{thm:boundary} hold for the following families and objectives:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Bernoulli, in either orientation;
+\item Poisson, under maximization;
+\item Tweedie with \(1<p<2\) and fixed dispersion, under maximization;
+\item gamma with fixed shape, under maximization;
+\item negative binomial with fixed shape, under maximization;
+\item the hyperbolic-secant NEF with \(V(u)=1+u^2\), in either orientation.
+\end{enumerate}
+In each case \(K-2/3\le P_K\le K\) and \(\cB_K=K\). For the maximizing Poisson, Tweedie \(1<p\le2\), and negative binomial families, \(\sbp_K=K-2/3\).
+\end{proposition}
+
+\roadmap{There are two distinct ways to realize the boundary test. At a vanishing lower mean, the upward challenger divergence can diverge even while the downward best divergence has a finite limit. For gamma and hyperbolic secant, a growing upper mean instead gives a logarithmic best-arm cost and a much larger challenger cost at a slowly growing intermediate threshold.}
+
+\begin{proof}
+For Bernoulli, Poisson, and fixed-shape negative binomial, the variance functions are respectively
+\[
+ u(1-u),\qquad u,\qquad u+u^2/r
+\]
+with shape \(r>0\) in the last case. Each is comparable to \(u\) near zero. Fix an interior \(b>0\), with \(b<1\) for Bernoulli, and let \(a\downarrow0\). By dominated convergence,
+\[
+ D\longrightarrow D_0=\int_0^b\frac{u}{V(u)}\dd u
+                           \in(0,\infty).
+\]
+Indeed the integrand, extended by zero below \(a\), is bounded by \(u/V(u)\). Take \(m=1/\sqrt{\log(1/a)}\). Then \(a<m<b\) eventually and the same convergence gives \(d(m\|b)\to D_0\). On \([a,m/2]\), the integrand in \(d(m\|a)\) is bounded below by a positive constant times \(m/u\). Hence
+\[
+ d(m\|a)\ge c m\log\frac{m}{2a}\longrightarrow\infty.
+\]
+This proves the boundary test in these three maximizing models.
+
+For \(V(u)=u^p\), \(1<p<2\), the same dominated convergence applies because \(u^{1-p}\) is integrable at zero. Choose \(m=a^{(p-1)/2}\). For small \(a\), \(2a<m/2\), and integration over \([a,2a]\) yields
+\[
+ d(m\|a)\ge c_p m a^{1-p}\longrightarrow\infty.
+\]
+Again \(d(m\|b)\to D_0\in(0,\infty)\).
+
+For a gamma law with fixed shape \(\alpha>0\), the variance is \(u^2/\alpha\) and
+\[
+ d(x\|y)=\alpha\{x/y-1-\log(x/y)\}.
+\]
+Take \(a=1\), \(b\to\infty\), and \(m=(\log b)^2\). Then
+\(D\sim\alpha\log b\), \(d(m\|b)\sim D\), and
+\(d(m\|1)\sim\alpha m\). This proves the test at power two.
+
+For the hyperbolic-secant NEF, the natural parameter and cumulant are
+\[
+ \eta(u)=\arctan u,\qquad
+ A(\eta)=-\log\cos\eta,\qquad -\pi/2<\eta<\pi/2.
+\]
+For example, a carrier with density \(1/[2\cosh(\pi x/2)]\) has moment generating function \(1/\cos\eta\): the substitution \(y=\exp(\pi x)\) reduces its integral to the beta integral
+\(\pi^{-1}\int_0^\infty y^{\eta/\pi-1/2}/(1+y)\dd y\).
+Differentiation gives the stated variance function; this is a quadratic-variance NEF in the classification of \cite{morris}. Formula~\eqref{eq:kl} becomes
+\[
+ d(x\|y)=\frac12\log\frac{1+y^2}{1+x^2}
+                   -x(\arctan y-\arctan x).
+\]
+Take \(a=0\), \(b\to\infty\), and \(m=(\log b)^2\). Here
+\[
+ 0\le m(\arctan b-\arctan m)
+       \le m\int_m^\infty u^{-2}\dd u=1.
+\]
+It follows that \(d(m\|b)\sim D\sim\log b\), whereas
+\(d(m\|0)\sim\pi m/2\). This verifies \eqref{eq:boundary}.
+
+Reflection of Bernoulli observations followed by translation is the map \(X\mapsto1-X\), which preserves the model. The hyperbolic-secant model is preserved by \(X\mapsto-X\). The two orientation assertions follow. The price bounds and the BAE statements are Theorems~\ref{thm:hybrid} and \ref{thm:boundary}. The monotone-increasing variance assertions follow from Theorem~\ref{thm:barrier}.
+\end{proof}
+
+For two arms, reversing the objective and reversing the final recommendation preserve the error event of any policy and the static oracle. Thus the \(4/3\) lower bound also holds in the opposite orientation of the asymmetric two-arm models in Proposition~\ref{prop:canonical}. In particular the Bernoulli lower bound improves the approximately \(1.22\) two-arm bound in \cite[Theorem~10]{degenne}. The variance of a Bernoulli law is not globally nondecreasing, so Theorem~\ref{thm:barrier} does not assert optimality of the single-baseline bound there.
+
+\subsection{Exactness from the two hyperbolic-secant tails}
+
+\begin{theorem}[Exact hyperbolic-secant price]
+\label{thm:ghs}
+For the hyperbolic-secant NEF in either orientation and every \(K\ge2\),
+\[
+             \sbp_K(\GHS)=P_K(\GHS)=\cB_K(\GHS)=K.
+\]
+\end{theorem}
+
+\roadmap{The joint local-and-distant construction charges a full unit to the inferior arms but only one third to the original winner. In a family with two sufficiently strong tails, the winner can instead be moved far downward until it is itself the information bottleneck. Separating the remaining arms first allows this change and all upward lifts to be charged at the same baseline.}
+
+\begin{proof}
+Use maximizing means \(0,-1,-M,\ldots,-M\). First change arm \(1\) alone to \(-r\), with \(r\to\infty\). For the two active arms at \(-r,-1\), put \(m=(\log r)^2\) and consider the threshold \(-m\).
+
+A meeting mean at or above \(-m\) costs at least the weight of the tail arm times \(d(-m\|-r)\sim\log r\). A meeting mean at or below \(-m\) costs at least the weight of the other arm times \(d(-m\|-1)\sim\pi m/4\), by the divergence formula of Proposition~\ref{prop:canonical}. Give the arm at \(-1\) weight \((\log r)^{-1/2}\) and the tail arm the remaining active weight. The resulting two-arm rate is at least \((1-o(1))\log r\).
+
+For each fixed \(r\), if there are outsiders, reserve total weight \(\epsilon>0\) for them and scale the active weights by \(1-\epsilon\). As \(M\to\infty\), the cumulant at \(\eta(-M)\) diverges. Its weighted natural average with \(\eta(-1)\) stays inside the natural interval for every fixed pair of positive weights. Formula~\eqref{eq:pair} makes the outsider pair rates diverge. Let \(\epsilon\downarrow0\) and choose a diagonal \(M=M(r)\) preserving the active lower bound. No outsiders are needed at \(K=2\). Since
+\[
+                     d(0\|-r)\sim\log r,
+\]
+the downward alternative forces \(z_1\ge1-o(1)\) at the resulting baseline.
+
+Now keep each such baseline fixed and finite, with means denoted by \(x_k\). Lift a single arm \(i\ge2\) to \(B\to\infty\). Write \(m_B=(\log B)^2\). For each fixed coordinate,
+\[
+\begin{aligned}
+ d(x_i\|B)&\sim\log B,\\
+ d(m_B\|B)&\sim\log B,\\
+ d(m_B\|x_k)&\sim(\pi/2-\arctan x_k)m_B
+                                  \qquad(k\ne i).
+\end{aligned}
+\]
+All constants in the last line are positive. Give each challenger weight \((\log B)^{-1/2}\), and give the rest to the lifted best. A meeting point below \(m_B\) incurs the best's cost, asymptotic to \(\log B\) from below. A meeting point above \(m_B\) incurs a challenger cost of order \((\log B)^{3/2}\). Hence the lifted oracle is at least \((1-o(1))\log B\). The single changed divergence has the same leading term.
+
+For every fixed baseline the constraints hold for all finite \(B\). Taking \(B\) large enough after choosing \(r,M(r)\) therefore forces \(z_i\ge1-o(1)\) simultaneously for \(i\ge2\). Together with the downward constraint this gives total mass at least \(K-o(1)\). Letting \(r\to\infty\) proves \(\sbp_K\ge K\). The universal upper bound and reflection finish the proof.
+\end{proof}
+
+\subsection{A contrasting orientation comparison}
+
+Linear collapse makes \(I_j/I_2\to1\) on a common sequence, even for stages with many challengers. At the opposite extreme, favorable monotonicity gives the sharp inequality
+\begin{equation}
+\label{eq:favorable}
+ \frac{I_j}{I_2}\ge\frac{2(j-1)}{j},
+                  \qquad 3\le j\le K,
+\end{equation}
+proved in Section~\ref{sec:uniform}. This difference controls the possibility of improving uniform sampling. Before addressing that comparison, we determine the intermediate behavior of power variance functions above two.
+
+\section{The Tweedie power law above two}
+\label{sec:power}
+
+Throughout this section the objective is maximization, \(V(u)=u^p\) on \((0,\infty)\), and \(p>2\). Use the notation
+\[
+ e=\frac1{p-1},\qquad d=1-e=\frac{p-2}{p-1},
+ \qquad D_\infty=\frac1{(p-1)(p-2)}.
+\]
+Both \(e\) and \(d\) lie in \((0,1)\). The symbol \(d\) without arguments denotes the power, whereas \(d(x\|y)\) denotes the divergence.
+
+For \(n\ge1\) define
+\begin{equation}
+\label{eq:zn}
+\begin{gathered}
+ dZ_n-Z_n^d=e(n-1),\qquad Z_n>1,\\
+ L_n=Z_n^{-d},\qquad
+ B_n=\frac ne\left\{(1+1/n)^e-1\right\}.
+\end{gathered}
+\end{equation}
+The defining function \(Z\mapsto dZ-Z^d\) is strictly increasing for \(Z>1\), is negative at one, and tends to infinity. Thus \(Z_n\) is unambiguously defined for each real \(p>2\) and integer \(n\ge1\).
+
+\subsection{The boundary static oracle and cone cost}
+
+\begin{theorem}[Exact boundary limits]
+\label{thm:powerboundary}
+For fixed \(n\ge1\), take an instance with best mean \(r>1\) and \(n\) challenger means equal to one. As \(r\to\infty\),
+\begin{equation}
+\label{eq:powerlimits}
+\begin{aligned}
+ d(1\|r)&\longrightarrow D_\infty,\\
+ G(r,1,\ldots,1)&\longrightarrow D_\infty L_n,\\
+ I_{n+1}(r,1,\ldots,1)&\longrightarrow D_\infty B_n .
+\end{aligned}
+\end{equation}
+For the inverse Gaussian power \(p=3\),
+\[
+ L_n=\frac1{1+\sqrt n},
+ \qquad B_n=\frac{2}{1+\sqrt{1+1/n}},
+ \qquad
+ \lim_{r\to\infty}G(r,1,\ldots,1)
+                  =\frac1{2(1+\sqrt n)}.
+\]
+\end{theorem}
+
+\roadmap{Above power two, the divergence of a fixed lower mean to an infinitely large mean stays finite, but the equal-challenger oracle does not approach that entire divergence. The cumulant has a finite continuous endpoint. Passing to it uniformly in symmetric allocations leaves a one-variable maximization whose stationarity equation is \eqref{eq:zn}.}
+
+\begin{proof}
+Normalize the natural parameter and cumulant to vanish at infinite mean:
+\[
+ \eta(u)=-\frac{u^{1-p}}{p-1},\qquad
+ A(\eta(u))=-\frac{u^{2-p}}{p-2}.
+\]
+Equivalently,
+\[
+ A(\eta)=-\frac{(p-1)^d}{p-2}|\eta|^d,\qquad \eta<0.
+\]
+Equation~\eqref{eq:kl} gives the finite-\(r\) expression
+\[
+ d(1\|r)=
+   \frac{1-r^{2-p}}{p-2}-\frac{1-r^{1-p}}{p-1}.
+\]
+Its limit, not its value at finite \(r\), is \(D_\infty\).
+
+By symmetry and concavity of the static rate, let \(v\) be the best weight and \(u=(1-v)/n\) the common challenger weight. At the natural endpoint \(\eta_b=0\), substitution in \eqref{eq:pair} gives the limiting pair rate
+\[
+               \frac{(v+u)^e u^d-u}{p-2}.
+\]
+The convergence is uniform for \(v\in[0,1]\). Indeed, \(v+u\ge1/n\), and \(A\) has a continuous extension to the compact natural interval \([\eta(1),0]\). Uniform convergence allows taking the maximum after the limit.
+
+For \(u>0\) put \(Z=(v+u)/u\). Then \(u=1/(Z+n-1)\), and the maximization reduces to
+\[
+ \frac1{p-2}\max_{1\le Z\le\infty}
+                      \frac{Z^e-1}{Z+n-1}.
+\]
+The endpoint values of the quotient are zero. Its derivative has the sign of
+\(e(n-1)+Z^d-dZ\), obtained by multiplying the derivative numerator by \(Z^d\). The unique maximizing point is \(Z_n\) of \eqref{eq:zn}. At this point the quotient is \(e Z_n^{-d}\) by the first-order equation. Since \(D_\infty=e/(p-2)\), the static limit follows.
+
+For the equal-challenger cone, all challengers move to the same meeting mean. Its cost is exactly the pair expression \eqref{eq:pair} with unnormalized weights \(1,n\). At the endpoint this gives
+\[
+ \frac{(1+n)^e n^d-n}{p-2}
+     =\frac{n}{p-2}\{(1+1/n)^e-1\}=D_\infty B_n.
+\]
+At \(p=3\), \(e=d=1/2\), and the root equation becomes
+\(Z_n-2\sqrt{Z_n}=n-1\), so \(\sqrt{Z_n}=1+\sqrt n\). Simplifying \(B_n\) gives its displayed radical formula.
+\end{proof}
+
+\subsection{An absolutely convergent series for the inverse constant}
+
+\begin{proposition}[Generalized-binomial evaluation]
+\label{prop:series}
+For \(n=1\), \(L_1=d^{d/e}\). For \(n\ge2\), set
+\[
+ a=\frac{e(n-1)}d,\qquad t=\frac{a^{-e}}d.
+\]
+Then
+\begin{equation*}
+\tag{17a}
+\label{eq:series}
+ L_n=a^{-d}\left[
+       1+\sum_{m=1}^{\infty}
+          \frac{-d}{m}\binom{d(m-1)-1}{m-1}t^m\right].
+\end{equation*}
+The generalized binomial coefficient is defined by the falling product divided by the factorial, with value one at lower index zero. The series converges absolutely for every real \(p>2\) and every \(n\ge2\), including \(n=2\).
+\end{proposition}
+
+\roadmap{The defining inverse in \eqref{eq:zn} is exact but is not an elementary radical at general real powers. Lagrange inversion produces a usable series. Its boundary case \(n=2\) requires a coefficient estimate rather than a formal power-series calculation.}
+
+\begin{proof}
+At \(n=1\), the root equation is \(Z_1^e=1/d\), proving the first assertion. At \(n\ge2\), put \(Z_n=aY\). The root equation becomes
+\[
+                         Y=1+tY^d.
+\]
+Write \(W=Y-1\), so \(W=t(1+W)^d\). Near zero this equation has an analytic solution with \(W(0)=0\). The Lagrange coefficient formula gives
+\[
+ [t^m](1+W)^{-d}
+      =\frac1m[u^{m-1}]\{-d(1+u)^{dm-d-1}\}.
+\]
+For completeness, this follows by taking the coefficient of the derivative of \((1+W)^{-d}\), writing it as a Cauchy coefficient integral, and making the locally invertible substitution \(t=u/(1+u)^d\). The differential of \((1+W)^{-d}\) becomes \(-d(1+u)^{-d-1}\dd u\); multiplying by \(t^{-m}\) gives the displayed coefficient divided by \(m\). This proves \eqref{eq:series} as a local identity.
+
+Let \(R=d^{-d}e^{-e}\), where \(e\) is the exponent defined at the start of the section. For \(m\ge2\) put \(k=m-1\). The coefficient of \(t^m\) in the bracket of \eqref{eq:series} is
+\[
+ -\frac{d}{m}\frac{\Gamma(dk)}{\Gamma(k+1)\Gamma(-ek)}
+ =\frac{d\,\Gamma(dk)\Gamma(1+ek)\sin(\pi ek)}
+             {\pi m\,\Gamma(k+1)}.
+\]
+The equality uses Euler's reflection formula and includes the zero coefficient when \(ek\) is an integer, by continuity of the reciprocal gamma function. Stirling's formula, using \(d+e=1\), gives
+\[
+ \frac{\Gamma(dk)\Gamma(1+ek)}{\Gamma(k+1)}
+     =O_p\bigl((d^d e^e)^k k^{-1/2}\bigr).
+\]
+Thus the coefficient magnitude is \(O_p(R^{-m}m^{-3/2})\). Since
+\(t=R(n-1)^{-e}\le R\), absolute convergence holds even at the endpoint.
+
+For \(t\ge0\), the equation has a unique solution \(Y\ge1\), since
+\(Y\mapsto(Y-1)/Y^d\) is strictly increasing from zero to infinity. The implicit derivative denominator is
+\[
+ 1-dtY^{d-1}=1-d+\frac dY>0.
+\]
+The positive real solution is therefore analytic along \([0,R)\). Analytic continuation of the local identity, followed by continuity and absolute convergence at \(R\), identifies the series with this solution throughout the stated range.
+\end{proof}
+
+\subsection{Exact stage constants for unequal gaps}
+
+\begin{theorem}[Sharp power-variance stage constants]
+\label{thm:powerstage}
+For maximizing Tweedie means with \(p>2\) and every \(K\ge j=n+1\ge2\),
+\begin{equation}
+\label{eq:powerstage}
+            \sup_{\nu\in\cM_K}\frac{G(\nu)}{I_j(\nu)}
+                        =\frac{L_n}{B_n}.
+\end{equation}
+Consequently the exact fixed-weight BAE price is \(W_K(p)\), and its unique optimal schedule is
+\[
+                  q_j=\frac{L_{j-1}}{B_{j-1}W_K(p)}.
+\]
+\end{theorem}
+
+\roadmap{The boundary calculation alone does not bound the ratio at unequal gaps, and the favorable Gaussian comparison has the wrong sign for maximization. The universal reduction first removes gap heterogeneity. In an equal-gap interval the power curvature densities are ordered by a monotone likelihood ratio, which pushes the worst pair-to-cone ratio to the infinite-best boundary.}
+
+\begin{proof}
+For an equal natural gap \(t>0\), change variables in \eqref{eq:kernels} from the natural distance to \(s\in[0,1]\). Up to a common positive factor the density is
+\[
+                       h_x(s)=(x+s)^{d-2},
+             \qquad x=\frac{|\eta_b|}{t}>0.
+\]
+This follows by differentiating \(A(\eta)=-c|\eta|^d\) twice. For \(0\le x_1<x_2\) the ratio \(h_{x_1}/h_{x_2}\) is strictly decreasing in \(s\in(0,1)\): its logarithmic derivative is
+\[
+ (d-2)\left\{\frac1{x_1+s}-\frac1{x_2+s}\right\}<0.
+\]
+The endpoint density \(h_0\) is allowed in the integrals because both relevant kernels are \(O(s)\) at zero and \(s^{d-1}\) is integrable.
+
+For symmetric challenger weights let \(v\) be the best weight and \(H_{\max}=(1-v)/n^2\). When \(v\ge H_{\max}\), the pair-to-cone kernel ratio is non-increasing by the proof of Theorem~\ref{thm:criterion}. With the measure having density proportional to the cone kernel times \(h_{x_2}\), covariance with \(h_{x_1}/h_{x_2}\) shows that the integrated ratio at \(x_1\) is at least the one at \(x_2\). Thus for these allocations the largest possible ratio occurs as \(x\downarrow0\).
+
+The limit is legitimate either by domination with a constant times \(s^{d-1}\) near zero or by the cumulant calculation in Theorem~\ref{thm:powerboundary}. It is approached by letting the best mean \(r\to\infty\) at challenger mean one. Maximization of the resulting boundary quotient over allocations gives \(L_n/B_n\).
+
+For \(n\ge2\), the remaining branch \(v<H_{\max}\) is bounded by \(1/n^2\le A_n(1)\) in Theorem~\ref{thm:reduction}, including the case in which the harmonic weight is raised past \(v\). The boundary maximum is at least \(A_n(1)\): the Gaussian-optimal best weight is in the first branch, and at \(x\to\infty\) the common density, after scaling, converges uniformly to a constant. Monotonicity toward \(x=0\) then proves this lower comparison.
+
+At \(n=1\), the branch \(v<H_{\max}\) means \(v<1/2\). Its kernel ratio is nondecreasing instead of non-increasing. Weighting by the decreasing density \(h_x\) therefore bounds its integral ratio by the constant-density value \(2v(1-v)\le1/2\). At \(v=1/2\) the ratio is exactly \(1/2\) for every density, so the boundary maximum encompasses this branch as well.
+
+This proves the upper bound first for equal challengers and then, by Theorem~\ref{thm:reduction}, for arbitrary unequal gaps and all \(K\ge j\). The equal-challenger boundary sequence in Theorem~\ref{thm:powerboundary} attains the supremum in the active \(j\)-arm problem.
+
+To embed it when \(K>j\), keep the active means fixed initially. Reserve a small fixed positive total weight for the outsiders and scale the active optimal weights by the remaining mass. For an outsider with weight \(u>0\) and active best weight \(v>0\), send its natural parameter \(\eta_i\) to \(-\infty\), equivalently its mean to zero. The leading term in \eqref{eq:pair} is
+\[
+ \frac{(p-1)^d}{p-2}
+          \bigl\{(v+u)^e u^d-u\bigr\}|\eta_i|^d.
+\]
+The coefficient in braces equals \(u\{(1+v/u)^e-1\}>0\). Thus the outsider pair rates diverge. The active challengers remain the closest \(n\) and realize \(I_j\). Let the reserved mass tend to zero, then send the active best mean to infinity. This proves the reverse supremum for every fixed \(K\). The price and schedule assertions follow from Corollary~\ref{cor:class}.
+\end{proof}
+
+\subsection{Finite-arm bounds and the power-law coefficients}
+
+\begin{theorem}[Tweedie all-policy power law]
+\label{thm:powerlaw}
+For \(p>2\) and \(K\ge2\), the maximizing price satisfies
+\begin{equation}
+\label{eq:powersandwich}
+ m_K(L_{K-1})\le P_K
+       \le\frac{2L_1}{B_1}+\sum_{n=2}^{K-1}\frac{L_n}{B_n}
+       =W_K(p).
+\end{equation}
+For fixed \(p>2\),
+\begin{equation}
+\label{eq:powerlaw}
+\begin{aligned}
+ (p-2)^d
+ &\le\liminf_{K\to\infty}\frac{P_K}{K^e}
+ \le\limsup_{K\to\infty}\frac{P_K}{K^e}\\
+ &\le(p-1)(p-2)^d.
+\end{aligned}
+\end{equation}
+The last coefficient is the actual limit of \(\cB_K/K^e\). For the inverse Gaussian power \(p=3\), the all-policy interval of leading coefficients is \([1,2]\).
+\end{theorem}
+
+\roadmap{The boundary ratio of the static oracle to the single changed divergence controls an all-policy lower bound, whereas the ratio of the oracle to the entire cone cost controls elimination. These are different normalizations. The root asymptotics show that they have the same power of \(K\), but summing the stage costs introduces a distinct upper coefficient.}
+
+\begin{proof}
+At a fixed \(K\), Theorem~\ref{thm:powerboundary} gives
+\(G(r,1,\ldots,1)/d(1\|r)\to L_{K-1}\). Theorem~\ref{thm:hybrid} gives the lower endpoint of \eqref{eq:powersandwich}; Theorem~\ref{thm:powerstage} gives the upper endpoint.
+
+For any \(\ell\in(0,1]\), the recursion has increments at least \(\ell\). Thus
+\[
+ m_K(L_{K-1})\ge m_2(L_{K-1})+(K-2)L_{K-1},
+\]
+which exceeds \((K-1)L_{K-1}\) by at least
+\(m_2(L_{K-1})-L_{K-1}>0\). In particular at \(p=3\) it is at least
+\[
+                         1+\frac{K-2}{1+\sqrt{K-1}}.
+\]
+The extra contributions due to local constraints are \(O(1+\log K)\) uniformly in the choice of \(\ell\). Indeed \(s\ge1\) gives
+\[
+ \frac{s}{(1+\sqrt n)^2s-1}
+              \le\frac{1}{(1+\sqrt n)^2-1},
+\]
+and the sum of the right side over \(n\ge2\) up to \(K-1\) is \(O(\log K)\). The initial term is bounded.
+
+From \eqref{eq:zn}, \(Z_n\to\infty\) and
+\[
+              \frac{Z_n}{n}\longrightarrow\frac ed=\frac1{p-2},
+ \qquad
+              L_n\sim(p-2)^d n^{-d}.
+\]
+For the first assertion, divide \(dZ_n=e(n-1)+Z_n^d\) by \(Z_n\) and use \(d<1\). Also \(B_n\to1\), from the difference quotient defining it. More explicitly, \(Z_n\ge en/d\), since \(Z_n^d\ge1>e\), and the integral mean-value bound for \(x^e\) gives
+\[
+ B_n\ge(1+1/n)^{e-1}\ge2^{-d}.
+\]
+It follows in particular that
+\(L_n/B_n\le[4(p-2)]^d(n+1)^{-d}\).
+
+Since \(0<d<1\), comparison with the integral of \(x^{-d}\) gives
+\[
+ \sum_{n=1}^{K-1}n^{-d}\sim\frac{K^{1-d}}{1-d}
+                         =\frac{K^e}{e}.
+\]
+The asymptotic equivalence of \(L_n/B_n\) to \((p-2)^dn^{-d}\) therefore proves
+\[
+ \lim_{K\to\infty}\frac{W_K(p)}{K^e}
+                  =\frac{(p-2)^d}{e}=(p-1)(p-2)^d.
+\]
+The lower recursion satisfies
+\(m_K(L_{K-1})=(K-1)L_{K-1}+O(1+\log K)\). Its leading coefficient is \((p-2)^d\), proving \eqref{eq:powerlaw}. At \(p=3\) these two coefficients are one and two.
+\end{proof}
+
+All boundary limits used in the finite-\(K\) argument are taken at a fixed integer \(K\). No interchange of a growing number of arms with an infinite-mean limit is needed. Together with Theorem~\ref{thm:local} and Proposition~\ref{prop:canonical}, this proves the orders in Figure~\ref{fig:phase}.
+
+\subsection{A barrier for single-arm lifts to infinity}
+
+One might hope that a more widely spaced baseline improves the lower coefficient in \eqref{eq:powerlaw}. The next theorem rules this out for the specific method of lifting each inferior arm separately to infinity.
+
+\begin{theorem}[Single-lift barrier]
+\label{thm:liftbarrier}
+Fix \(p>2\) and any positive-mean baseline \(x\) with best arm \(1\). For \(j\ne1\), let \(x^{(j,r)}\) be the instance obtained by changing only arm \(j\)'s mean to \(r\), and set
+\[
+ \lambda_j(x)=\lim_{r\to\infty}
+                 \frac{G(x^{(j,r)})}{d(x_j\|r)} .
+\]
+These limits exist. Uniformly over the spacings of the baseline,
+\[
+ \sum_{j\ne1}\lambda_j(x)
+   \le(p-2)^d\bigl\{(K-1)^e+d\,2^{d+1}\bigr\}.
+\]
+The leading coefficient \((p-2)^d\) is attained in the supremum over coalescing baselines. Hence even baselines that depend arbitrarily on \(K\) cannot improve that leading coefficient by using only the individual infinite-lift constraints.
+\end{theorem}
+
+\roadmap{Changing the baseline spacings alters both the cost of lifting a particular arm and the difficulty of all its new pair comparisons. A common normalization of the boundary divergences captures this interaction. Summing the necessary challenger weights and optimizing the new winner's weight gives a concave power bound on the total constraint mass.}
+
+\begin{proof}
+Put
+\[
+ D_i^\infty=D_\infty x_i^{2-p},\qquad
+ t_i=\frac{(D_i^\infty)^{-1/d}}
+                   {\sum_{k=1}^K(D_k^\infty)^{-1/d}}.
+\]
+Equation~\eqref{eq:kl}, by the substitution \(u=x_i v\), gives
+\(d(x_i\|r)\to D_i^\infty\). The cumulant is continuous up to the natural endpoint zero. The pair formula is jointly continuous in the extended natural parameters and nonnegative weights, with zero when both pair weights vanish; boundedness of the cumulant on the compact natural interval containing this fixed baseline verifies the last boundary assertion. Maximization over the compact simplex therefore gives the existence of the numerator limits.
+
+After lifting arm \(j\), let its weight be \(v\) and the challenger weights be \(u_i\), \(i\ne j\). The boundary pair rate with arm \(i\) equals
+\[
+ \frac{D_i^\infty}{e}\{(v+u_i)^e u_i^d-u_i\}
+       \le\frac{D_i^\infty}{e}v^e u_i^d .
+\]
+The inequality follows from \((v+u_i)^e\le v^e+u_i^e\) and \(e+d=1\). If all pair rates are at least \(g>0\), necessarily
+\[
+ u_i\ge\left(\frac{eg}{D_i^\infty v^e}\right)^{1/d},
+ \qquad
+ 1-v\ge
+ \left(\frac{eg}{v^e}\right)^{1/d}
+                  \sum_{i\ne j}(D_i^\infty)^{-1/d}.
+\]
+It follows that
+\[
+ g\le\frac{v^e(1-v)^d}{e}
+               \left(\sum_{i\ne j}(D_i^\infty)^{-1/d}\right)^{-d}.
+\]
+The prefactor is maximized at \(v=e\), with value
+\(e^{e-1}d^d=(d/e)^d=(p-2)^d\). Dividing by \(D_j^\infty\) gives
+\[
+             \lambda_j(x)\le(p-2)^d
+                         \left(\frac{t_j}{1-t_j}\right)^d .
+\]
+
+Since \(x_1\) is the largest mean, \(t_j\le t_1\), and \(t_j\le1/2\) for \(j\ne1\). The mean value theorem on \([0,1/2]\) gives
+\((1-t)^{-d}\le1+d\,2^{d+1}t\). Concavity of \(t^d\) implies
+\[
+ \sum_{j\ne1}t_j^d\le
+       (K-1)^{1-d}\left(\sum_{j\ne1}t_j\right)^d\le(K-1)^e,
+ \qquad
+ \sum_j t_j^{1+d}\le1.
+\]
+Summing proves the bound.
+
+For the reverse leading-order assertion, keep \(K\) fixed first and let a unique-best baseline coalesce at mean one. Continuity of the extended pair oracle gives \(\lambda_j(x)\to L_{K-1}\) for every \(j\ne1\), by Theorem~\ref{thm:powerboundary}. Thus the supremum of the sums is at least \((K-1)L_{K-1}\), whose leading coefficient is \((p-2)^d\). An individual infinite lift gives only the constraint \(z_j\ge\lambda_j(x)\); their minimum total is therefore exactly the sum of these requirements, with the unconstrained first mass set to zero. This verifies the claimed limitation of this method.
+\end{proof}
+
+Theorem~\ref{thm:liftbarrier} does not restrict lower bounds using finite lifts, simultaneous coordinate changes, or additional relations between the behavior of a policy at different baselines. The distinction from Theorem~\ref{thm:barrier}, which addresses \emph{all} alternatives at one baseline, is important.
+
+\section{Uniform sampling versus fixed-weight elimination}
+\label{sec:uniform}
+
+The uniform empirical-mean exponent is
+\[
+                         \Gamma_{\unif}(\nu)=I_2(\nu)/K.
+\]
+This follows from the pair projection with uniform weights. The schedule \(q_2=\cdots=q_K=1/K\) also has this exponent by \eqref{eq:bae}. A schedule is called \emph{strictly dominating} here if
+\[
+       \Gamma_{\BAE(q)}(\nu)>\Gamma_{\unif}(\nu)
+                    \quad\text{on every unique-best instance}.
+\]
+A weak improvement would require a non-strict inequality everywhere and a strict inequality somewhere. A counterexample on which the schedule strictly loses rules out either notion. None of these comparisons involves an interchange of the instance supremum with the budget limit.
+
+Qin's Open Problem~2 \cite{qin} asks for improvement over uniform allocation. We first establish the positive comparison in the favorable orientation and then show why the two maximizing Tweedie regimes give opposite answers within permanent elimination.
+
+\subsection{Favorable monotonicity}
+
+\begin{theorem}[Sharp favorable comparison]
+\label{thm:favorable}
+If the variance is non-increasing toward larger rewards in the oriented NEF, then for every \(K\ge j\ge3\),
+\[
+                      \inf_{\nu\in\cM_K}\frac{I_j(\nu)}{I_2(\nu)}
+                               =\frac{2(j-1)}{j}.
+\]
+In particular, every positive feasible schedule satisfying
+\[
+                \min_{2\le j\le K}q_j\frac{j-1}{j}>\frac1{2K}
+\]
+strictly dominates uniform sampling. Such schedules exist for every \(K\ge3\).
+\end{theorem}
+
+\roadmap{Comparing optimal static allocations is unnecessary for this question: both procedures are governed by unweighted cone costs. Shrinking all challenger gaps to the nearest one can only decrease the larger cone cost while retaining the pair cost. The ratio of the resulting two kernels is increasing, so favorable curvature increases the Gaussian comparison rather than decreasing it.}
+
+\begin{proof}
+Let \(n=j-1\), and let \(t>0\) be the smallest challenger natural distance in the full instance. A minimizing set for \(I_j\) may be taken to consist of the closest \(n\) challengers by Lemma~\ref{lem:kernels}. Shrinking each distance in that set to \(t\) decreases or leaves unchanged the cone cost and keeps \(I_2\) unchanged.
+
+For equal distances define
+\[
+ k_n(s)=\min\{s,n(t-s)\},\qquad 0\le s\le t,
+ \qquad E_n=\int_0^t k_n(s)h(s)\dd s .
+\]
+The ratio \(k_n/k_1\) is nondecreasing: it is one up to \(t/2\), then equals \(s/(t-s)\) until \(nt/(n+1)\), and is \(n\) thereafter. The density \(h\) is nondecreasing under favorable monotonicity. Covariance relative to \(k_1(s)\dd s\) gives
+\[
+ \frac{E_n}{E_1}
+   \ge\frac{\int_0^t k_n(s)\dd s}{\int_0^t k_1(s)\dd s}
+   =\frac{nt^2/[2(n+1)]}{t^2/4}
+   =\frac{2n}{n+1}.
+\]
+This proves \eqref{eq:favorable} for arbitrary gaps. Taking all challenger distances equal and tending to zero makes the density relatively constant, proving sharpness for each \(K\ge j\).
+
+The schedule condition gives \(q_2>1/K\) and
+\(q_j I_j>I_2/K\) at every later stage. Taking the minimum in \eqref{eq:bae} proves strict improvement. For existence choose
+\[
+ \frac{1}{2(K-1)}<q_K<\frac1K,
+ \qquad q_2=\cdots=q_{K-1}=\frac{1-q_K}{K-1}.
+\]
+The first inequality is possible for \(K\ge3\). The common earlier weight exceeds \(1/K\); all the required inequalities follow. This schedule uses only two distinct cumulative batch counts.
+\end{proof}
+
+The schedule condition is that of Imbens, Qin, and Wager \cite[Theorem~5]{imbens} for common-variance Gaussian trials. Theorem~\ref{thm:favorable} establishes it for every favorable-monotone regular NEF, including the minimizing Poisson, gamma, negative binomial, inverse Gaussian, and all positive-power Tweedie models.
+
+One may also read off the endpoint distinctions from the proof. If \(V\) is constant, the equal-gap comparison is an equality, so strict improvement on every instance requires strict inequality at every stage threshold. If \(V\) is nonconstant and favorable-monotone, it cannot be constant on a nontrivial interval, by analyticity of \(A''\). The covariance comparison is then strict at every positive equal gap for \(n\ge2\). In that case the exact strict-dominance conditions are \(q_2>1/K\) and \(q_j\ge j/[2K(j-1)]\) for \(j\ge3\): sufficiency follows by strict covariance, and necessity follows from the small-gap infima just proved.
+
+\subsection{Finite Gaussian variance ratios}
+
+The favorable common-variance comparison has a useful bounded-ratio analogue even though the arms need not have a common variance function.
+
+\begin{proposition}[Uniform comparison at a finite Gaussian ratio]
+\label{prop:gaussuniform}
+For \(\cG_\rho\), \(1\le\rho<\infty\), and \(K\ge j=n+1\ge2\),
+\[
+             \inf_{\nu\in\cM_K}\frac{I_j(\nu)}{I_2(\nu)}
+                       =\frac{\rho^2+1}{\rho^2+1/n}.
+\]
+A positive feasible schedule strictly dominates uniform sampling if and only if
+\[
+             q_j>\frac{\rho^2+1/(j-1)}{K(\rho^2+1)}
+                           \qquad(2\le j\le K).
+\]
+Such a schedule exists whenever \(K\ge3\).
+\end{proposition}
+
+\roadmap{For the uniform comparison the appropriate normalization is the least unweighted pair meeting cost, rather than an optimized oracle rate. The convexity argument of the weighted Gaussian lemma then involves only the variance ratios. Its extremizer makes every challenger as precise as possible relative to the best.}
+
+\begin{proof}
+Let \(g=I_2>0\). For every challenger,
+\(\delta_i\ge\sqrt{2g}\sqrt{\sigma_b^2+\sigma_i^2}\). Substituting into the cone cost from Theorem~\ref{thm:weighted}, with \(u_i=\sigma_b/\sigma_i\) and \(t=r/(\sigma_b\sqrt{2g})\), gives
+\[
+ \frac{I_J}{I_2}
+ \ge\inf_{t\ge0}
+       \left\{t^2+\sum_{i\ne b}
+                      \bigl(\sqrt{1+u_i^2}-tu_i\bigr)_+^2\right\}.
+\]
+The summand is convex in \(u_i\), by the same norm and positive-part argument as before. At \(u=n^{-1}\sum_i u_i\), Jensen's inequality and the scalar minimization yield
+\[
+ \frac{I_J}{I_2}\ge\frac{n(1+u^2)}{1+nu^2}
+                  =\frac{1+u^2}{u^2+1/n}
+                  \ge\frac{1+\rho^2}{\rho^2+1/n}.
+\]
+The last function is non-increasing in \(u>0\). Equal gaps on all arms with best standard deviation \(\rho\) and all other standard deviations one give equality for every \(j\) at once.
+
+The exact exponent \eqref{eq:bae} now proves both directions of the schedule characterization. At \(j\ge3\) the lower threshold is strictly below \(1/K\). Choose \(q_K\) strictly between its threshold and \(1/K\), and use the common earlier weight \((1-q_K)/(K-1)>1/K\). This proves existence.
+\end{proof}
+
+\subsection{Impossibility in the linear-collapse models}
+
+\begin{theorem}[A strict loss for every nontrivial fixed schedule]
+\label{thm:negative}
+In \(\cG_\infty\), and in every regular NEF satisfying the linear-collapse condition of Theorem~\ref{thm:boundary}, each feasible fixed-weight schedule with \(q_K<1/K\) has a unique-best instance on which
+\[
+                      \Gamma_{\BAE(q)}<\Gamma_{\unif}.
+\]
+In particular this holds in all the models and orientations of Proposition~\ref{prop:canonical}. Uniform sampling is admissible within fixed-weight permanent elimination in these cases.
+\end{theorem}
+
+\roadmap{Every nonuniform feasible allocation saves observations at the first stage. In the collapse regime the extra challengers supply asymptotically no additional elimination information, so that saving cannot be compensated by the larger cone. An increasingly noisy best arm produces the same obstruction in the unrestricted Gaussian model.}
+
+\begin{proof}
+Feasibility implies \(q_K\le1/K\), with equality only if all the stage weights are \(1/K\). First suppose \(q_K>0\). Under linear collapse, Theorem~\ref{thm:boundary} provides a common sequence on which \(I_K/I_2\to1\). Since \(q_K<1/K\), eventually
+\[
+ \Gamma_{\BAE(q)}\le q_KI_K
+                   <\frac{I_2}{K}=\Gamma_{\unif}.
+\]
+The first inequality is the exact exponent assertion, not just a union-bound estimate.
+
+For unrestricted Gaussian arms, take a common gap \(\delta>0\), best standard deviation \(s\), and every challenger standard deviation one. The cone minimization gives
+\[
+ I_K=\frac{\delta^2}{2(s^2+1/(K-1))},
+ \qquad I_2=\frac{\delta^2}{2(s^2+1)}.
+\]
+Their ratio tends to one as \(s\to\infty\), so the same strict loss follows. If \(q_K=0\), the label and subsequence argument of Corollary~\ref{cor:class} gives zero lower exponent on a fixed instance with positive uniform exponent. This covers every nontrivial schedule.
+\end{proof}
+
+The result extends the negative comparison for particular Bernoulli Successive Rejects instances to the entire class of fixed-weight permanent elimination in the stated models. It is not an impossibility theorem for all adaptive policies.
+
+\subsection{Exact strict dominance above Tweedie power two}
+
+\begin{theorem}[Strict-dominance characterization for max-Tweedie]
+\label{thm:poweruniform}
+Suppose \(p>2\), \(K\ge3\), and maximize the Tweedie mean. For \(3\le j\le K\),
+\begin{equation}
+\label{eq:poweruniform}
+            \inf_{\nu\in\cM_K}\frac{I_j(\nu)}{I_2(\nu)}
+                 =\frac{B_{j-1}}{B_1}>1.
+\end{equation}
+The infimum is not attained at a finite unique-best instance. A positive feasible fixed-weight schedule strictly dominates uniform sampling on every such instance if and only if
+\begin{equation}
+\label{eq:schedulepower}
+             q_2>\frac1K,\qquad
+             q_j\ge\frac{B_1}{K B_{j-1}}\quad(3\le j\le K).
+\end{equation}
+\end{theorem}
+
+\roadmap{The failure of the favorable Gaussian comparison at \(p>2\) does not imply linear collapse. Here the endpoint curvature is singular but integrable against the cone kernels, and it leaves a strictly positive information gain from additional challengers. The same density-ratio ordering used for the oracle now acts on an increasing kernel ratio, so the boundary gives an infimum rather than a supremum.}
+
+\begin{proof}
+As in Theorem~\ref{thm:favorable}, reduce to equal challengers at the nearest natural distance by shrinking all other relevant distances. This does not change \(I_2\) and cannot increase \(I_j\). Rescale the equal-gap interval to \([0,1]\), write \(n=j-1\), and use the kernels \(k_n(s)=\min\{s,n(1-s)\}\) and \(k_1(s)\).
+
+The ratio \(k_n/k_1\) is nondecreasing and nonconstant for \(n\ge2\). The density \(h_x(s)=(x+s)^{d-2}\) has strictly decreasing density ratio \(h_{x_1}/h_{x_2}\) whenever \(0\le x_1<x_2\), as in the proof of Theorem~\ref{thm:powerstage}. Covariance relative to \(k_1h_{x_2}\dd s\) therefore shows that the ratio of cone integrals strictly decreases as \(x\downarrow0\). Both integrals at zero are finite because their integrands are \(O(s^{d-1})\) near zero. It follows that every \(x>0\) gives a ratio strictly greater than its boundary value.
+
+Theorem~\ref{thm:powerboundary} evaluates this boundary value as \(B_n/B_1\). It is strictly greater than one because the kernel \(k_n\) is at least \(k_1\) everywhere and strictly larger on an interval of positive length. Equal challengers on all \(K\) arms with best mean \(r\to\infty\) approach these infima simultaneously. This proves \eqref{eq:poweruniform}, including strictness on finite instances.
+
+If \eqref{eq:schedulepower} holds, then \(q_2I_2>I_2/K\). For \(j\ge3\), the strict instancewise inequality in \eqref{eq:poweruniform} gives \(q_jI_j>I_2/K\), even if the weight equals its threshold. Equation~\eqref{eq:bae} proves strict domination. Conversely, if one of the latter thresholds is violated, the equal-challenger boundary sequence eventually gives \(q_jI_j<I_2/K\), and thus a counterexample. A feasible schedule has \(q_2\ge1/K\); equality forces the uniform schedule, which cannot strictly improve upon itself. This proves necessity.
+\end{proof}
+
+An explicit family of two-batch designs is obtained by choosing
+\[
+ q_K=\frac1{2K}\left(1+\frac{B_1}{B_{K-1}}\right),
+ \qquad q_2=\cdots=q_{K-1}=\frac{1-q_K}{K-1}.
+\]
+The first weight lies strictly between \(B_1/(KB_{K-1})\) and \(1/K\), and every earlier weight exceeds \(1/K\). Since \(B_n\ge B_1\), the characterization applies. For example, at \(p=3\) and \(K=3\), one may take \(q_3=8/25\), \(q_2=17/50\). Indeed
+\[
+ \frac{B_1}{B_2}
+    =\frac{1+\sqrt{3/2}}{1+\sqrt2}
+       <\frac{15}{16}<\frac{24}{25},
+\]
+where the first strict inequality uses \(\sqrt{3/2}<5/4\) and \(\sqrt2>7/5\). Thus the proposed \(q_3\) exceeds the required threshold. In the favorable orientation the simpler three-arm choice \(q_3=3/10\), \(q_2=7/20\) satisfies Theorem~\ref{thm:favorable}.
+
+The positive conclusion for maximizing \(p>2\) is not an approximation inferred from the growth of the price. It follows from the strict separation of the cone ratios in \eqref{eq:poweruniform}. Price growth and uniform-sampling admissibility are distinct questions.
+
+\subsection{Scope of the admissibility statements}
+
+At \(K=2\) there is only the uniform fixed-weight schedule. For two of the models with exact all-policy price two, the change-of-measure constructions also give a pointwise all-policy admissibility statement. We spell out the stronger argument because the numerical equality of a minimax price by itself does not exclude a pointwise improvement that vanishes along a worst-case sequence.
+
+\begin{proposition}[Two-arm all-policy comparison]
+\label{prop:twoarmadmissible}
+In the two-arm unrestricted Gaussian and hyperbolic-secant models, suppose a consistent policy satisfies
+\(\Gamma_{\Pol}(\nu)\ge\Gamma_{\unif}(\nu)\) on every unique-best instance. Then equality holds on every such instance.
+\end{proposition}
+
+\roadmap{The two-arm constructions proving price two can be applied to each coordinate of an arbitrary fixed baseline. Under the hypothesized uniform improvement, both extreme moves force an expected sampling fraction of at least one half. Applying the reverse inequality at these now-uniform baselines approaching a pair projection recovers the uniform upper exponent on every target instance.}
+
+\begin{proof}
+Fix any two-arm baseline \(x\) and a subsequential expected allocation \(w\) there. In the Gaussian model, change one coordinate \(i\) to mean \(L^3\) if it was inferior, or \(-L^3\) if it was best, and in either case give it standard deviation \(L\). For sufficiently large \(L\) the best label changes. With the other coordinate fixed, the pair cost and the single changed divergence both satisfy
+\[
+ I_2(y^{(i,L)})\sim\frac{L^4}{2},
+ \qquad \KL(x_i\|y_i^{(i,L)})\sim\frac{L^4}{2}.
+\]
+The first equivalence follows from the unweighted Gaussian meeting cost; the second follows from the normal divergence formula. For the hyperbolic-secant model change the coordinate to the corresponding signed mean of magnitude \(B\to\infty\). The meeting-threshold argument at signed magnitude \((\log B)^2\) in Theorem~\ref{thm:ghs}, now with both unnormalized pair weights equal to one, gives
+\(I_2(y^{(i,B)})\ge(1-o(1))\log B\). Testing at the unchanged mean gives the reverse asymptotic. The changed divergence is asymptotic to \(\log B\) as well.
+
+The policy hypothesis implies finite price, and Proposition~\ref{prop:degenne} gives for each change
+\[
+ \frac{I_2(y)}2\le\Gamma_{\Pol}(y)
+                   \le w_i\KL(x_i\|y_i).
+\]
+Taking the respective limits forces \(w_i\ge1/2\) for both coordinates. Thus \(w=(1/2,1/2)\) at every baseline.
+
+Fix a target \(y\) and approximate its unweighted meeting projection by baselines \(x\) with the opposite unique winner, retaining the target variances in the Gaussian case. At every such baseline the preceding argument provides uniform limiting weights. The reverse inequality therefore gives
+\[
+ \Gamma_{\Pol}(y)\le\frac12\sum_{i=1}^2\KL(x_i\|y_i).
+\]
+Continuity and the projection formula give
+\(\Gamma_{\Pol}(y)\le I_2(y)/2\) in the limit. The assumed converse inequality proves equality.
+\end{proof}
+
+For two-arm Bernoulli experiments, all-policy admissibility of uniform sampling was established by Wang, Ariu, and Proutiere \cite{wang2024}. In contrast, the negative result of Theorem~\ref{thm:negative} is a complete comparison \emph{within fixed-weight permanent elimination}. It does not resolve the general adaptive admissibility question in the negative regimes. In particular, policies with data-dependent phase sizes, continued sampling of nominally inferior arms, or a final decision that reconsiders previously frozen arms are not excluded by that theorem. The positive constructions do, of course, supply adaptive improvements in the models to which they apply.
+
+\section{Verification, relation to earlier work, and open problems}
+\label{sec:discussion}
+
+\subsection{Numerical verification and exact finite checks}
+
+The proofs of the NEF comparisons, the change-of-measure lower bounds, and the asymptotic orders are analytic. The sharpening of the Gaussian width from \(1/3\) to \(1/5\) uses the finite rational certificate in Theorem~\ref{thm:width}. Its complete arithmetic prescription is included there so that the sharper constant does not depend on access to external numerical software.
+
+The companion repository's \texttt{verify\_all.py} provides additional independent finite checks using the Python standard library. The verification covers:
+\begin{itemize}
+\item the rational width enclosures \(99501657/500000000\) on \([1,2]\) and \(17582683/100000000\) on \([2,\infty)\);
+\item \(264\) unequal-gap heteroskedastic Gaussian examples, with optimized static rates enclosed by feasible and dual rational bounds;
+\item \(480\) rational comparisons of integrated piecewise-constant curvature kernels;
+\item \(108\) direct primal and dual NEF comparisons with rational enclosures for logarithms, exponentials, and roots, as well as the adverse three-arm Poisson instance of Example~\ref{ex:poisson};
+\item algebraic root isolation for selected Tweedie constants and boundary-limit calculations at \(72\)-digit decimal precision.
+\end{itemize}
+In the primal and dual comparisons, numerical search selects candidate allocations; the reported inequalities are checked using rational comparisons. The script has no reliance on removable assertion statements, and its ordinary and optimized executions give identical output.
+
+For the unrestricted Gaussian construction at \(L=10^6\), the reported single-baseline witnesses, rounded to six decimal places, are \(1.999997\), \(2.999993\), \(7.999943\), and \(15.999759\) at \(K=2,3,8,16\), respectively. These finite witnesses illustrate the approach to the exact integer price; they are not a substitute for the limiting argument.
+
+Table~\ref{tab:coefficients} gives the coefficients of \eqref{eq:powerlaw} at selected powers. The rightmost column is the exact asymptotic coefficient of optimized fixed-weight elimination, rounded for display. The left coefficient is both a proved all-policy lower coefficient and the sharp leading coefficient for the infinite-lift constraint calculation of Theorem~\ref{thm:liftbarrier}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Tweedie coefficients for maximizing means at \(p>2\). Values are rounded to eight decimal places. The exponent of \(K\) is \(e=1/(p-1)\), and \(d=1-e\).}
+\label{tab:coefficients}
+\small
+\setlength{\tabcolsep}{12pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}cccrr@{}}
+\toprule
+\(p\) & \(e\) & \(d\) & \((p-2)^d\) & \((p-1)(p-2)^d\)\\
+\midrule
+\(9/4\) & \(4/5\) & \(1/5\) & \(0.75785828\) & \(0.94732285\)\\
+\(5/2\) & \(2/3\) & \(1/3\) & \(0.79370053\) & \(1.19055079\)\\
+\(3\)   & \(1/2\) & \(1/2\) & \(1.00000000\) & \(2.00000000\)\\
+\(4\)   & \(1/3\) & \(2/3\) & \(1.58740105\) & \(4.76220316\)\\
+\(6\)   & \(1/5\) & \(4/5\) & \(3.03143313\) & \(15.15716567\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A finite-budget Bernoulli calculation also checks the handling of lattice ties in Theorem~\ref{thm:bae}. Take means \((0.99,0.01,0.02)\), counts \(N_3=1,N_2=2\), eliminate the smallest label among tied worst arms, and recommend the largest label among tied final arms. This is a five-observation experiment. If the first observation of arm one fails, it is eliminated immediately. Conditional on its success, enumerate the two first challenger observations. When both succeed, arm one is eliminated; when both fail, arm two is eliminated and arm one loses the last comparison with probability \(0.0002\). With only arm two or only arm three succeeding, the respective final error probabilities are \(0.0199\) and \(0.0298\). Thus the exact error is
+\[
+\begin{aligned}
+ p_{\nu,5}
+ &=0.01+0.99\bigl(0.0002+0.9702\cdot0.0002\\
+ &\hspace{31mm}{}+0.0098\cdot0.0199+0.0198\cdot0.0298\bigr)\\
+ &=\frac{11167309}{1000000000}\simeq0.01116731.
+\end{aligned}
+\]
+For Bernoulli means \(p_i\), the equal-weight meeting cost of a binding set of size \(j\) has exponential
+\[
+ \exp(-I_J)=
+ \left\{\left(\prod_{i\in J}p_i\right)^{1/j}
+       +\left(\prod_{i\in J}(1-p_i)\right)^{1/j}\right\}^{j}.
+\]
+This follows by substituting \(A(\eta)=\log(1+\exp\eta)\) at the natural barycenter. In the present three-arm projection both challengers bind, and the closest challenger for the pair is arm three. Substitution in \eqref{eq:bae} gives \(2\exp(-2I_2)+\exp(-I_3)\simeq0.02663082\), strictly above the exact error. The point of the check is the nonasymptotic bound, not an approximation to the large-deviation limit.
+
+\subsection{Relation to the literature}
+
+\paragraph{Static and adaptive benchmarks.}
+The large-deviation static allocation is rooted in ordinal optimization and ranking and selection \cite{glynn}. Its reverse information projection is different from the information order encountered in optimal fixed-confidence best-arm identification \cite{garivierkaufmann,kaufmann}. Related information inequalities and allocation questions arise in sequential exploration and Bayesian best-arm procedures \cite{gariviermenard,russo}. Our comparison fixes the budget in advance and evaluates every policy against a separately optimized static rate at each instance.
+
+The fixed-budget literature initiated by procedures such as Successive Rejects \cite{audibert} includes lower bounds and minimax designs normalized by gap-based difficulties \cite{carpentier,komiyama2022}. Khair and Komiyama \cite{khair} optimize Successive Rejects phase schedules for an \(H_1\)-normalized worst-instance exponent. The optimization in \eqref{eq:class} instead uses the full instance-specific static information oracle. Changing the benchmark changes the stage ratios that an optimal schedule must balance.
+
+\paragraph{Universal prices and lower bounds.}
+Degenne's Theorem~3 \cite{degenne} supplies the reverse change-of-measure inequality used throughout. His Theorem~10 gives a two-arm Bernoulli lower bound of approximately \(1.22\). The \(4/3\) bound here combines a continuum of translations with a distant lift at a single local baseline. Theorem~\ref{thm:barrier} identifies a limitation of the same method in the monotone-increasing variance setting, without asserting that the constraint value is the all-policy price.
+
+Dewasurendra \cite{dewasurendra} established the common unit-variance Gaussian endpoints \(C_K(1)\) and \(U_K(1)\), their width below \(0.2\), the translated equal-gap lower construction, and exact fixed-weight minimaxity through a Euclidean reciprocal-truncated variance lemma. Theorem~\ref{thm:weighted} extends that comparison to unknown heterogeneous variances. Theorem~\ref{thm:width} gives a uniform rational certificate over all variance ratios. The integral-kernel approach in Section~\ref{sec:kernels} answers the question of when the sharp Gaussian multichallenger inequality continues to hold in a non-Gaussian regular NEF.
+
+Goldberger \cite{goldberger} proved the general local lower bound
+\[
+              P_K\ge1+\sum_{j=3}^K(1+\sqrt{j-1})^{-2}
+\]
+for regular one-parameter NEFs using a local quadratic approximation. Theorem~\ref{thm:local} transfers the translated Gaussian hierarchy instead, retaining its coupled recursion. Its increments at \(\rho=1\) are \(s/(c_ns-1)>1/c_n\), so this lower endpoint includes the benefit of optimizing the translations.
+
+Yonezu \cite{yonezu} improves the three-arm unit-variance Gaussian upper bound from \(U_3(1)\) to \(75/61\) using a soft-freeze policy that keeps the temporarily frozen arm eligible at the final decision. This is outside fixed-weight permanent elimination. The distinction provides a concrete reason not to interpret the exact class price \(U_K(\rho)\) as an all-policy identity for \(K\ge3\).
+
+\paragraph{Elimination exponents and admissibility.}
+Wang, Tzeng, and Proutiere \cite[Theorem~2]{wang2023} give a stagewise large-deviation lower bound for the Successive Rejects exponent. Wang, Ariu, and Proutiere \cite[Theorems~5.1--5.2]{wang2024} give the exact Bernoulli Successive Rejects exponent and a three-arm example where that algorithm fails to dominate uniform sampling. Komiyama, Jang, and Honda \cite[Theorem~7]{komiyama2026} give the exact Gaussian Successive Rejects exponent. Theorem~\ref{thm:bae} treats arbitrary positive fixed schedules in regular common NEFs and heterogeneous Gaussian models; its reverse proof only requires the designated challengers to remain above the best until the latter is removed.
+
+Qin \cite{qin} explicitly formulates the problem of improvement over uniform sampling. Imbens, Qin, and Wager \cite[Theorem~5]{imbens} give the sufficient schedule condition used in Theorem~\ref{thm:favorable} for common-variance Gaussian observations. Our curvature comparison extends the condition to favorable-monotone regular NEFs. Theorems~\ref{thm:negative} and \ref{thm:poweruniform} distinguish impossibility from exact positive schedule characterization on the two sides of the maximizing Tweedie transition. The all-policy two-arm Bernoulli admissibility theorem of \cite{wang2024} is a stronger type of negative statement than a restriction to fixed schedules.
+
+\paragraph{Heterogeneous variances and oracle tracking.}
+Lalitha et al.\ \cite{lalitha} develop fixed-budget methods for heterogeneous reward variances. Our Gaussian criterion is the worst-instance ratio to the optimal static large-deviation rate, and the optimal bounded-ratio fixed schedule does not estimate the individual variances.
+
+Li and Wan \cite[Theorems~1 and~3]{liwan} establish zero-exponent phenomena for consistent policies required to track the rate-optimal allocation, including unknown-variance Gaussian arms and specified common-NEF regimes. Theorems~5 and~6 of that work show improvements over uniform sampling from a uniform pilot followed by tracking for a sufficiently small adaptive fraction at each fixed instance. The admissible fraction in those guarantees is instance-dependent. Our lower bounds impose no tracking requirement, and the favorable and power-law strict-dominance schedules are chosen independently of the instance. These differences in policy restrictions and quantifier order prevent either comparison from subsuming the other.
+
+\subsection{Open problems}
+
+The results leave several sharp questions.
+
+\begin{enumerate}
+\item \textbf{The all-policy power-law coefficient.}
+For maximizing Tweedie means with \(p>2\), does \(P_K/K^{1/(p-1)}\) converge, and what is its limit? The present coefficient interval is
+\([(p-2)^d,(p-1)(p-2)^d]\). Theorem~\ref{thm:liftbarrier} rules out improvement of the lower leading coefficient by arbitrary baseline spacings with single-arm infinite lifts. Theorem~\ref{thm:powerstage} rules out improvement of the upper coefficient within fixed-weight permanent elimination.
+
+\item \textbf{Closing the linear interval.}
+Determine the finite-\(K\) prices for Bernoulli arms, maximizing Poisson arms, maximizing Tweedie arms with \(1<p\le2\), and maximizing fixed-shape negative binomial arms. Their current interval has width \(2/3\). In the monotone-increasing variance cases the single-baseline barrier is already exact for all constraints of the form \eqref{eq:degenne}. The nonmonotone Bernoulli case is not covered by that barrier.
+
+\item \textbf{Finite Gaussian variance ratios.}
+Determine \(P_K(\cG_\rho)\) for finite \(\rho\) and \(K\ge3\). The two-arm identity and uniform additive width do not decide whether the translated hierarchy is optimal. The three-arm soft-freeze improvement at unit variance suggests studying designs that preserve eligibility without continuously sampling every arm.
+
+\item \textbf{General nonmonotone variance functions.}
+Theorem~\ref{thm:criterion} characterizes the sharp Gaussian stage constants, not all possible growth rates of \(P_K\). A general classification should account for the curvature on both sides of a moving projection, including models with several regions of adverse monotonicity. The boundary integrals in \eqref{eq:integraltest} and the density ordering in Section~\ref{sec:power} provide two different sufficient mechanisms.
+
+\item \textbf{Admissibility beyond permanent elimination.}
+In the negative fixed-weight regimes, determine when a general adaptive policy can weakly improve the uniform exponent everywhere and improve it strictly somewhere, or strictly improve it on every instance. The fixed-weight impossibility proof does not constrain all data-dependent elimination times or reversible decisions. A complete answer must respect the pointwise exponent quantifiers as well as the minimax price.
+\end{enumerate}
+
+\section*{Author Contributions and Use of AI}
+
+Qian Peng and Peiwei Wu conceived the research program, shaped the framework and proof strategy, and take responsibility for the content of the paper. An AI assistant (Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{99}
+\small
+\raggedright
+
+\bibitem{audibert}
+J.-Y.~Audibert, S.~Bubeck, and R.~Munos.
+Best Arm Identification in Multi-Armed Bandits.
+In \emph{Proceedings of the 23rd Conference on Learning Theory (COLT)},
+pp.~41--53, 2010.
+
+\bibitem{carpentier}
+A.~Carpentier and A.~Locatelli.
+Tight (Lower) Bounds for the Fixed Budget Best Arm Identification Bandit Problem.
+In \emph{Proceedings of the 29th Conference on Learning Theory (COLT)},
+PMLR 49:590--604, 2016.
+
+\bibitem{csiszar}
+I.~Csisz\'{a}r.
+I-Divergence Geometry of Probability Distributions and Minimization Problems.
+\emph{The Annals of Probability}, 3(1):146--158, 1975.
+
+\bibitem{degenne}
+R.~Degenne.
+On the Existence of a Complexity in Fixed Budget Bandit Identification.
+In \emph{Proceedings of the 36th Conference on Learning Theory (COLT)},
+PMLR 195:1131--1154, 2023.
+
+\bibitem{dewasurendra}
+P.~Dewasurendra.
+The Universal Price of Best-Arm Identification.
+Preprint, Zenodo, 2026.
+\href{https://doi.org/10.5281/zenodo.21698597}{doi:10.5281/zenodo.21698597}.
+
+\bibitem{garivierkaufmann}
+A.~Garivier and E.~Kaufmann.
+Optimal Best Arm Identification with Fixed Confidence.
+In \emph{Proceedings of the 29th Conference on Learning Theory (COLT)},
+PMLR 49:998--1027, 2016.
+
+\bibitem{gariviermenard}
+A.~Garivier, P.~M\'{e}nard, and G.~Stoltz.
+Explore First, Exploit Next: The True Shape of Regret in Bandit Problems.
+\emph{Mathematics of Operations Research}, 44(2):377--399, 2019.
+
+\bibitem{glynn}
+P.~W.~Glynn and S.~Juneja.
+A Large Deviations Perspective on Ordinal Optimization.
+In \emph{Proceedings of the 2004 Winter Simulation Conference},
+IEEE, pp.~577--585, 2004.
+
+\bibitem{goldberger}
+M.~Goldberger.
+Fundamental Limitations of Fixed-Budget Best-Arm Identification.
+arXiv preprint
+\href{https://arxiv.org/abs/2607.11635}{arXiv:2607.11635}, 2026.
+
+\bibitem{imbens}
+G.~Imbens, C.~Qin, and S.~Wager.
+Admissibility of Completely Randomized Trials: A Large-Deviation Approach.
+arXiv preprint
+\href{https://arxiv.org/abs/2506.05329}{arXiv:2506.05329}, 2025.
+
+\bibitem{jorgensen1987}
+B.~J{\o}rgensen.
+Exponential Dispersion Models.
+\emph{Journal of the Royal Statistical Society: Series B (Methodological)},
+49(2):127--145, 1987.
+
+\bibitem{jorgensen1997}
+B.~J{\o}rgensen.
+\emph{The Theory of Dispersion Models}.
+Chapman \& Hall/CRC Monographs on Statistics and Applied Probability,
+Vol.~76, London, 1997.
+
+\bibitem{kaufmann}
+E.~Kaufmann, O.~Capp\'{e}, and A.~Garivier.
+On the Complexity of Best-Arm Identification in Multi-Armed Bandit Models.
+\emph{Journal of Machine Learning Research}, 17(1):1--42, 2016.
+
+\bibitem{khair}
+M.~Khair and J.~Komiyama.
+Rethinking Successive Rejects Algorithms.
+arXiv preprint
+\href{https://arxiv.org/abs/2610.22051}{arXiv:2610.22051}, 2026.
+
+\bibitem{komiyama2026}
+J.~Komiyama, K.~Jang, and J.~Honda.
+Rate-Optimal Design for Anytime Best Arm Identification.
+arXiv preprint
+\href{https://arxiv.org/abs/2510.23199}{arXiv:2510.23199}, 2026.
+
+\bibitem{komiyama2022}
+J.~Komiyama, T.~Tsuchiya, and J.~Honda.
+Minimax Optimal Algorithms for Fixed-Budget Best Arm Identification.
+\emph{Advances in Neural Information Processing Systems (NeurIPS)},
+35:10393--10404, 2022.
+
+\bibitem{lalitha}
+A.~Lalitha, K.~Kalantari, Y.~Ma, A.~Deoras, and B.~Kveton.
+Fixed-Budget Best-Arm Identification with Heterogeneous Reward Variances.
+In \emph{Proceedings of the 39th Conference on Uncertainty in Artificial
+Intelligence (UAI)}, PMLR 216:1164--1173, 2023.
+
+\bibitem{liwan}
+Z.~Li and Y.~Wan.
+Large Deviations in Ranking and Selection: Limits and Value of Targeting
+Rate-Optimal Sample Allocations.
+arXiv preprint
+\href{https://arxiv.org/abs/2611.41669}{arXiv:2611.41669}, 2026.
+
+\bibitem{morris}
+C.~N.~Morris.
+Natural Exponential Families with Quadratic Variance Functions.
+\emph{The Annals of Statistics}, 10(1):65--80, 1982.
+
+\bibitem{qin}
+C.~Qin.
+Open Problem: Optimal Best Arm Identification with Fixed-Budget.
+In \emph{Proceedings of the 35th Conference on Learning Theory (COLT)},
+PMLR 178:5650--5654, 2022.
+
+\bibitem{russo}
+D.~Russo.
+Simple Bayesian Algorithms for Best-Arm Identification.
+\emph{Operations Research}, 68(6):1625--1647, 2020.
+
+\bibitem{wang2024}
+P.-A.~Wang, K.~Ariu, and A.~Proutiere.
+On Universally Optimal Algorithms for A/B Testing.
+In \emph{Proceedings of the 41st International Conference on Machine
+Learning (ICML)}, PMLR 235:50065--50091, 2024.
+
+\bibitem{wang2023}
+P.-A.~Wang, R.-C.~Tzeng, and A.~Proutiere.
+Best Arm Identification with Fixed Budget: A Large Deviation Perspective.
+\emph{Advances in Neural Information Processing Systems (NeurIPS)},
+36:16804--16815, 2023.
+
+\bibitem{yonezu}
+R.~Yonezu.
+A 75/61 Upper Bound on the Universal Price of Three-Arm Gaussian Best-Arm
+Identification.
+Preprint, Zenodo, 2026.
+\href{https://doi.org/10.5281/zenodo.22173805}{doi:10.5281/zenodo.22173805}.
+
+\end{thebibliography}
+
+\end{document}

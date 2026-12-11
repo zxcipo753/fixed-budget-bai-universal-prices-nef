@@ -1,0 +1,54 @@
+{
+  "ast_assert_nodes": 0,
+  "bounded_gaussian_width_certificate": {
+    "compact_upper": "99501657/500000000",
+    "rho_ge_2_upper": "17582683/100000000"
+  },
+  "direct_primal_dual_nef_instances": 108,
+  "eight_arm_boundary_lower_ratios": {
+    "3/2": "1.000000000",
+    "5/4": "0.999999996",
+    "7/4": "0.999999999",
+    "Bernoulli": "0.998042478",
+    "GHS": "0.999999577",
+    "Gamma(2)": "0.999999562",
+    "NB(3)": "0.998246835",
+    "Poisson": "0.998279681"
+  },
+  "finite_budget_bernoulli": {
+    "error_exact": "11167309/1000000000",
+    "union_bound": "0.02663082"
+  },
+  "gaussian_single_change_lower_witnesses": {
+    "16": "15.999759",
+    "2": "1.999997",
+    "3": "2.999993",
+    "8": "7.999943"
+  },
+  "gaussian_unequal_rational_instances": 264,
+  "integrated_kernel_rational_checks": 480,
+  "local_change_of_measure": "exact rational constraints and strict schedule",
+  "model_edge_cases": "reflections, Fisher signs, variance profiling, discrete strict alternatives",
+  "tweedie_power_coefficients_lower_upper": {
+    "3": [
+      "1.00000000",
+      "2.00000000"
+    ],
+    "4": [
+      "1.58740105",
+      "4.76220316"
+    ],
+    "5/2": [
+      "0.79370053",
+      "1.19055079"
+    ],
+    "6": [
+      "3.03143313",
+      "15.15716567"
+    ],
+    "9/4": [
+      "0.75785828",
+      "0.94732285"
+    ]
+  }
+}

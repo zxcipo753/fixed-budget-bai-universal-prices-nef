@@ -1,0 +1,33 @@
+{
+  "title": "Universal Prices in Fixed-Budget Best-Arm Identification: Gaussian, Hyperbolic-Secant, and Tweedie Natural Exponential Families",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "1.0.0",
+  "publication_date": "2026-12-12",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    }
+  ],
+  "description": "We determine the universal price P_K(P) of fixed-budget best-arm identification—the minimax worst-instance ratio between the static-oracle error exponent and the error exponent of any consistent adaptive policy—across heteroskedastic Gaussian bandits and regular one-parameter natural exponential families (NEFs). For unrestricted unknown-variance Gaussian arms and for the hyperbolic-secant NEF in either orientation, we prove the exact all-policy identity P_K = K for every K >= 2. For Gaussian arms with standard deviations in [1, rho], we prove a weighted reciprocal-truncated variance inequality yielding exact minimax fixed-weight batched elimination price U_K(rho) and a matching translated-hierarchy lower bound C_K(rho) with uniform additive width U_K(rho) - C_K(rho) < 1/5 across all K >= 2 and rho >= 1, exact two-arm price P_2 = 2(rho^2 + 1)/(rho + 1)^2, and asymptotics rho^2 log K + O(rho^2(1 + log rho)) for fixed rho transitioning to K when rho / sqrt(K) -> infinity. Using natural-coordinate integral kernels, we establish a universal equal-challenger reduction for arbitrary regular NEFs and prove that variance non-increasing in the optimality direction is necessary and sufficient for the sharp unit-Gaussian stage constant to hold for all j >= 3, yielding P_K = log K + O(1) under favorable monotonicity and O(1 + kappa_+ log K) under a bounded one-sided variance ratio. For linear-collapse families (Bernoulli in both directions, max-Poisson, max-Tweedie with 1 < p <= 2, and max-negative binomial), we establish an exact two-integral boundary criterion, prove K - 2/3 <= P_K <= K (improving the two-arm Bernoulli lower bound to 4/3), and prove a single-baseline barrier showing K - 2/3 exhausts every single-baseline change-of-measure bound under nondecreasing variance. For fixed-dispersion Tweedie models with power p > 2 under maximization, we solve the exact unequal-gap stage constants via an explicit boundary equation and convergent generalized-binomial Lagrange-inversion series, proving the power-law phase transition P_K = Theta_p(K^{1/(p-1)}) with explicit leading coefficients [(p-2)^d, (p-1)(p-2)^d] (yielding [1, 2] for Inverse Gaussian p = 3) and a single-lift barrier. Finally, we characterize uniform strict dominance over uniform sampling within fixed-weight elimination across all regimes, extending the Imbens-Qin-Wager condition to all favorable-monotone NEFs, proving impossibility in linear-collapse and unrestricted Gaussian models, and discovering that nontrivial fixed-weight elimination strictly dominates uniform sampling on every unique-best instance of max-Tweedie p > 2.",
+  "keywords": [
+    "best-arm identification",
+    "fixed budget",
+    "universal price",
+    "natural exponential families",
+    "Tweedie models",
+    "hyperbolic secant",
+    "heteroskedastic Gaussian bandits",
+    "large deviations",
+    "batched arm elimination",
+    "ranking and selection"
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "language": "eng"
+}
